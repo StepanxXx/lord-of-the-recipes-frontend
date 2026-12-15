@@ -1,10 +1,13 @@
 :root {
   --black: #050505;
   --gray: #bfbebe;
+  --gray-muted: #e8e8e8;
   --white: #fff;
   --font-family: 'Mulish', sans-serif;
   --main-color: #1a1a1a;
   --error-color: #d93f0b;
+  --border-color: rgba(5, 5, 5, 0.2);
+  --border-color-light: rgba(255, 255, 255, 0.2);
   --backdrop-color: rgba(5, 5, 5, 0.6);
 
   --text-h2-size: 28px;
@@ -12,6 +15,7 @@
   --text-body-size: 14px;
   --text-body-line: 1.43;
 
+  --radius-sm: 15px;
   --radius-md: 20px;
   --radius-lg: 30px;
 

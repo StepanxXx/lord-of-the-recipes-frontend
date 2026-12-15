@@ -12,19 +12,16 @@ type Props = {
 
 export default function AuthProvider({ children }: Props) {
   const queryClient = useQueryClient();
-  const isSessionFailed = useAuthStore(state => state.isSessionFailed);
 
   useEffect(() => {
-    restoreSession();
+    restoreSession().then(isRestored => {
+      if (!isRestored) {
+        toast.error('Could not restore your session. Please try again later.', {
+          id: 'session-failed',
+        });
+      }
+    });
   }, []);
-
-  useEffect(() => {
-    if (isSessionFailed) {
-      toast.error('Could not restore your session. Please try again later.', {
-        id: 'session-failed',
-      });
-    }
-  }, [isSessionFailed]);
 
   useEffect(
     () =>

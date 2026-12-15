@@ -1,0 +1,84 @@
+.button {
+  display: flex;
+  flex-shrink: 0;
+  transition: opacity var(--transition-time);
+}
+
+.button:hover,
+.button:focus-visible {
+  opacity: var(--hover-opacity);
+}
+
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  padding-top: 24px;
+  background-color: var(--black);
+  color: var(--white);
+  overflow-y: auto;
+  visibility: hidden;
+  transform: translateX(100%);
+  transition:
+    transform var(--transition-time),
+    visibility 0s linear 250ms;
+}
+
+.open {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--transition-time);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+}
+
+.body {
+  display: flex;
+  flex-grow: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+.images {
+  position: relative;
+  flex-shrink: 0;
+  width: 311px;
+  height: 208px;
+  margin: 0 auto min(117px, 8vh);
+}
+
+.small,
+.big {
+  position: absolute;
+  object-fit: cover;
+}
+
+.small {
+  top: 99px;
+  left: 6px;
+  border-radius: var(--radius-sm);
+  transform: rotate(11deg);
+}
+
+.big {
+  top: 18px;
+  right: 16px;
+  border-radius: var(--radius-lg);
+  transform: rotate(-12deg);
+}
+
+@media screen and (min-width: 768px) {
+  .button,
+  .panel {
+    display: none;
+  }
+}

@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, type ComponentType } from 'react';
+import { type ComponentType } from 'react';
 import dynamic from 'next/dynamic';
 import toast from 'react-hot-toast';
 import ErrorBoundary from '@/components/ErrorBoundary/ErrorBoundary';
 import Loader from '@/components/Loader/Loader';
 import Modal from '@/components/Modal/Modal';
+import { usePopState } from '@/hooks/usePopState';
 import { useModalStore, type ModalName } from '@/lib/store/modalStore';
 
 const SignInModal = dynamic(
@@ -31,10 +32,7 @@ export default function ModalRoot() {
   const activeModal = useModalStore(state => state.activeModal);
   const closeModal = useModalStore(state => state.closeModal);
 
-  useEffect(() => {
-    window.addEventListener('popstate', closeModal);
-    return () => window.removeEventListener('popstate', closeModal);
-  }, [closeModal]);
+  usePopState(closeModal);
 
   const handleError = () => {
     toast.error('Something went wrong. Please refresh the page');

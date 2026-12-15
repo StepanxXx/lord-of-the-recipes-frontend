@@ -3,6 +3,7 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import Icon from '@/components/Icon/Icon';
 import css from './Modal.module.css';
 
@@ -19,6 +20,7 @@ export default function Modal({ label, onClose, children }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useBodyScrollLock(true);
+  useEscapeKey(true, onClose);
 
   useEffect(() => {
     const opener = document.activeElement;
@@ -35,7 +37,7 @@ export default function Modal({ label, onClose, children }: ModalProps) {
   useEffect(() => {
     const trapFocus = (event: KeyboardEvent) => {
       const dialog = dialogRef.current;
-      if (!dialog) {
+      if (event.key !== 'Tab' || !dialog) {
         return;
       }
 
@@ -58,17 +60,9 @@ export default function Modal({ label, onClose, children }: ModalProps) {
       }
     };
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      } else if (event.key === 'Tab') {
-        trapFocus(event);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+    document.addEventListener('keydown', trapFocus);
+    return () => document.removeEventListener('keydown', trapFocus);
+  }, []);
 
   const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>) => {
     const isOnScrollbar = event.clientX >= event.currentTarget.clientWidth;

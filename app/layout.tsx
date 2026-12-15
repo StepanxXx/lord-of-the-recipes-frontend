@@ -1,14 +1,15 @@
+import 'modern-normalize';
+import './reset.css';
+import './globals.css';
 import type { Metadata } from 'next';
 import { Mulish } from 'next/font/google';
 import type { ReactNode } from 'react';
 import AuthProvider from '@/components/AuthProvider/AuthProvider';
 import ModalRoot from '@/components/ModalRoot/ModalRoot';
+import SharedLayout from '@/components/SharedLayout/SharedLayout';
 import TanStackProvider from '@/components/TanStackProvider/TanStackProvider';
 import ToastProvider from '@/components/ToastProvider/ToastProvider';
 import baseUrl from '@/lib/getBaseUrl';
-import 'modern-normalize';
-import './reset.css';
-import './globals.css';
 
 const mulish = Mulish({
   subsets: ['latin'],
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <body className={mulish.variable}>
         <TanStackProvider>
           <AuthProvider>
-            {children}
+            <SharedLayout>{children}</SharedLayout>
             <ModalRoot />
           </AuthProvider>
           <ToastProvider />

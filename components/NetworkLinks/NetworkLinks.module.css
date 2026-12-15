@@ -1,0 +1,27 @@
+.list {
+  display: flex;
+  gap: 16px;
+}
+
+.link {
+  display: flex;
+  padding: 7px;
+  border: 1px solid var(--gray-muted);
+  border-radius: 50%;
+  color: var(--black);
+  transition:
+    background-color var(--transition-time),
+    color var(--transition-time);
+}
+
+.link:hover,
+.link:focus-visible {
+  background-color: var(--black);
+  color: var(--white);
+}
+
+@media screen and (min-width: 768px) {
+  .link {
+    padding: 9px;
+  }
+}

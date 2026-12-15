@@ -1,0 +1,51 @@
+.bar {
+  display: flex;
+  border: 1px solid var(--auth-bar-border, transparent);
+  border-radius: var(--radius-lg);
+  background-color: var(--white);
+}
+
+.button {
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 18px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-time),
+    color var(--transition-time),
+    opacity var(--transition-time);
+}
+
+.signIn {
+  color: var(--black);
+}
+
+.signIn:hover,
+.signIn:focus-visible {
+  opacity: var(--hover-opacity);
+}
+
+.signUp {
+  border-color: var(--gray);
+  background-color: var(--main-color);
+  color: var(--white);
+}
+
+.signUp:hover,
+.signUp:focus-visible {
+  background-color: var(--black);
+}
+
+@media screen and (min-width: 768px) {
+  .button {
+    padding: 13px 30px;
+  }
+
+  .signUp {
+    padding-inline: 28px;
+  }
+}

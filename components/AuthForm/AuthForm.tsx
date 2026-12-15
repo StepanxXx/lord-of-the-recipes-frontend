@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { isCancel } from 'axios';
 import { Form, Formik } from 'formik';
 import toast from 'react-hot-toast';
 import type { ObjectSchema } from 'yup';
@@ -43,7 +44,7 @@ export default function AuthForm<T extends object>({
       startSession(session);
       closeModal();
     } catch (error) {
-      if (!controller.signal.aborted) {
+      if (!isCancel(error)) {
         toast.error(getApiErrorMessage(error));
       }
     }

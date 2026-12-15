@@ -8,6 +8,7 @@ import { withAuthLock } from '@/lib/authLock';
 import { AUTH_TIMEOUT_MS, request } from './client';
 
 const LOG_OUT_TIMEOUT_MS = 15_000;
+const CURRENT_USER_TIMEOUT_MS = 15_000;
 
 export type AuthResponse = {
   user: AuthUser;
@@ -25,13 +26,12 @@ export const signIn = (data: SignInValues, signal?: AbortSignal) =>
     })
   );
 
-export const signUp = (data: SignUpValues, signal?: AbortSignal) =>
+export const signUp = (data: SignUpValues) =>
   withAuthLock(() =>
     request<AuthResponse>({
       method: 'POST',
       url: '/auth/register',
       data,
-      signal,
       timeout: AUTH_TIMEOUT_MS,
     })
   );
@@ -49,4 +49,8 @@ export const logOut = () => {
 };
 
 export const getCurrentUser = () =>
-  request<CurrentUser>({ method: 'GET', url: '/users/current' });
+  request<CurrentUser>({
+    method: 'GET',
+    url: '/users/current',
+    timeout: CURRENT_USER_TIMEOUT_MS,
+  });

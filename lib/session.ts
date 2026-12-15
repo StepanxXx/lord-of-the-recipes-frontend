@@ -43,9 +43,18 @@ export const endSession = () => {
   useAuthStore.getState().setUser(null);
 };
 
-const loadCurrentUser = async (attempt = 0): Promise<CurrentUser> => {
+const loadCurrentUser = async (
+  attempt = 0,
+  hasToken = false
+): Promise<CurrentUser> => {
+  let isRefreshed = hasToken;
+
   try {
-    await refreshAccessToken();
+    if (!isRefreshed) {
+      await refreshAccessToken();
+      isRefreshed = true;
+    }
+
     return await getCurrentUser();
   } catch (error) {
     const delay = RETRY_DELAYS_MS[attempt];
@@ -60,13 +69,12 @@ const loadCurrentUser = async (attempt = 0): Promise<CurrentUser> => {
     }
 
     await new Promise(resolve => setTimeout(resolve, delay));
-    return loadCurrentUser(attempt + 1);
+    return loadCurrentUser(attempt + 1, isRefreshed);
   }
 };
 
-export const restoreSession = async () => {
-  const { setUser, setSessionReady, setSessionFailed } =
-    useAuthStore.getState();
+export const restoreSession = async (): Promise<boolean> => {
+  const { setUser, setSessionReady } = useAuthStore.getState();
 
   try {
     if (hasStoredSession()) {
@@ -76,17 +84,21 @@ export const restoreSession = async () => {
         setUser({ id, name, email, avatar });
       }
     }
+
+    return true;
   } catch (error) {
     if (useAuthStore.getState().user) {
-      return;
+      return true;
     }
 
     if (isUnauthorizedError(error)) {
       endSession();
     } else if (hasStoredSession()) {
       setAccessToken(null);
-      setSessionFailed();
+      return false;
     }
+
+    return true;
   } finally {
     setSessionReady();
   }
