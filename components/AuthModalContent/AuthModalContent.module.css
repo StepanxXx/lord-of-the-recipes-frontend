@@ -1,0 +1,32 @@
+.body {
+  margin-top: 32px;
+}
+
+.hint {
+  margin-top: 16px;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--gray);
+}
+
+.switch {
+  color: var(--black);
+}
+
+.switch:hover,
+.switch:focus-visible {
+  text-decoration: underline;
+}
+
+@media screen and (min-width: 768px) {
+  .body {
+    margin-top: 40px;
+  }
+
+  .hint {
+    margin-top: 20px;
+    font-size: 14px;
+  }
+}
