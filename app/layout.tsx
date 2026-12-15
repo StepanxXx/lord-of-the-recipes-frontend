@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { Mulish } from 'next/font/google';
 import type { ReactNode } from 'react';
+import AuthProvider from '@/components/AuthProvider/AuthProvider';
+import AuthModalsHost from '@/components/Modals/AuthModalsHost';
 import TanStackProvider from '@/components/TanStackProvider/TanStackProvider';
 import ToastProvider from '@/components/ToastProvider/ToastProvider';
 import baseUrl from '@/lib/getBaseUrl';
-import 'modern-normalize';
+import 'modern-normalize/modern-normalize.css';
 import './reset.css';
 import './globals.css';
 
@@ -57,7 +59,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <body className={mulish.variable}>
         <TanStackProvider>
-          {children}
+          {/* Restore session state on mount and host global auth modals */}
+          <AuthProvider>
+            {children}
+            <AuthModalsHost />
+          </AuthProvider>
           <ToastProvider />
         </TanStackProvider>
       </body>
