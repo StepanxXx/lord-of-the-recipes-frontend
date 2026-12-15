@@ -22,10 +22,9 @@
 
 .content {
   text-align: center;
-  min-width: 360;
+  min-width: min(360px, 100%);
   border-radius: 20px;
   margin: 0 auto;
-  text-align: center;
   padding: 194px 16px 0px;
   background-color: var(--black);
 }

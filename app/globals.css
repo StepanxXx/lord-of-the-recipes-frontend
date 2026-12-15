@@ -1,8 +1,8 @@
 :root {
-	--black: #050505;
-	--gray: #bfbebe;
-	--white: #fff;
-  --font-family: "Mulish", sans-serif;
+  --black: #050505;
+  --gray: #bfbebe;
+  --white: #fff;
+  --font-family: 'Mulish', sans-serif;
   --main-color: #1a1a1a;
 
   --transition-time: 250ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -19,16 +19,6 @@ body {
   font-family: var(--font-family), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: var(--font-family);
-  color: var(--main);
-  background-color: var(--bg);
 }
 
 .container {
@@ -54,10 +44,6 @@ body {
 
 .no-split {
   white-space: nowrap;
-}
-
-body:has(.mobile-menu.is-open) {
-  overflow: hidden;
 }
 
 .visually-hidden {
