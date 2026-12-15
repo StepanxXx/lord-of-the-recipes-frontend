@@ -1,0 +1,383 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { ErrorMessage, Field, Form, Formik, useFormikContext } from 'formik';
+import * as Yup from 'yup';
+import CustomSelect, {
+  type CustomSelectOption,
+} from '@/components/CustomSelect/CustomSelect';
+import css from './AddRecipeForm.module.css';
+
+const toDemoOptions = (names: string[]): CustomSelectOption[] =>
+  names.map(name => ({ value: name, label: name }));
+
+const demoCategories = toDemoOptions([
+  'Beef',
+  'Breakfast',
+  'Desserts',
+  'Lamb',
+  'Miscellaneous',
+  'Pasta',
+  'Pork',
+  'Seafood',
+  'Side',
+  'Starter',
+]);
+const demoAreas = toDemoOptions([
+  'French',
+  'Spanish',
+  'Italian',
+  'English',
+  'Norwegian',
+  'Ukrainian',
+]);
+const timeOptions: CustomSelectOption[] = [
+  10, 20, 30, 40, 50, 60, 70, 80, 90,
+].map(minutes => ({ value: String(minutes), label: `${minutes} min` }));
+
+const demoIngredients = toDemoOptions([
+  'Cabbage',
+  'Cucumber',
+  'Tomato',
+  'Corn',
+  'Radish',
+  'Parsley',
+]);
+
+interface AddRecipeFormValues {
+  title: string;
+  description: string;
+  category: string;
+  area: string;
+  time: number;
+  instructions: string;
+}
+
+const hasLetterOrDigit = /[\p{L}\p{N}]/u;
+
+const requiredText = (max: number, message: string) =>
+  Yup.string()
+    .trim()
+    .max(max)
+    .matches(hasLetterOrDigit, message)
+    .required(message);
+
+const Schema = Yup.object({
+  title: requiredText(255, 'Enter the recipe name'),
+  description: requiredText(200, 'Enter a description'),
+  category: Yup.string().required('Select a category'),
+  area: Yup.string().required('Select an area'),
+  time: Yup.number().integer().min(1).required(),
+  instructions: requiredText(1000, 'Enter the recipe'),
+});
+
+const initialValues: AddRecipeFormValues = {
+  title: '',
+  description: '',
+  category: '',
+  area: '',
+  time: 10,
+  instructions: '',
+};
+
+function FieldError({ name }: { name: keyof AddRecipeFormValues }) {
+  const { submitCount } = useFormikContext();
+  if (submitCount === 0) return null;
+
+  return <ErrorMessage className={css.error} name={name} component="p" />;
+}
+
+export default function AddRecipeForm() {
+  const fieldId = useId();
+  const [ingredientId, setIngredientId] = useState('');
+  const [measure, setMeasure] = useState('');
+
+  const isMeasureValid = hasLetterOrDigit.test(measure);
+  const canAddIngredient = ingredientId !== '' && isMeasureValid;
+  const hasDraft = ingredientId !== '' || measure !== '';
+  const showMeasureError = measure.trim() !== '' && !isMeasureValid;
+
+  const handleSubmit = async () => {};
+  return (
+    <section className={css.container}>
+      <Formik
+        initialValues={initialValues}
+        onSubmit={handleSubmit}
+        validationSchema={Schema}
+      >
+        {({
+          values,
+          touched,
+          errors,
+          submitCount,
+          dirty,
+          setFieldValue,
+          setFieldTouched,
+          isSubmitting,
+          resetForm,
+        }) => (
+          <Form className={css.form}>
+            <div className={css.photo}>
+              <input
+                className="visually-hidden"
+                id={`${fieldId}-thumb`}
+                type="file"
+                accept="image/*"
+              />
+              <label className={css.upload} htmlFor={`${fieldId}-thumb`}>
+                <svg className={css.uploadSvg} aria-hidden="true">
+                  <use href="/sprite.svg#icon-camera" />
+                </svg>
+                <span className={css.uploadText}>Upload a photo</span>
+              </label>
+            </div>
+            <div className={css.fields}>
+              <div className={css.specsWrapper}>
+                <div className={css.nameField}>
+                  <div className={css.field}>
+                    <label
+                      className="visually-hidden"
+                      htmlFor={`${fieldId}-title`}
+                    >
+                      The name of the recipe
+                    </label>
+                    <Field
+                      className={css.title}
+                      id={`${fieldId}-title`}
+                      name="title"
+                      type="text"
+                      maxLength={255}
+                      placeholder="The name of the recipe"
+                      aria-invalid={Boolean(submitCount && errors.title)}
+                    />
+                    <FieldError name="title" />
+                  </div>
+                  <div className={css.field}>
+                    <label
+                      className="visually-hidden"
+                      htmlFor={`${fieldId}-description`}
+                    >
+                      Description
+                    </label>
+                    <div className={css.underline}>
+                      <Field
+                        as="textarea"
+                        className={css.textInput}
+                        id={`${fieldId}-description`}
+                        name="description"
+                        maxLength={200}
+                        rows={1}
+                        placeholder="Enter a description of the dish"
+                        aria-invalid={Boolean(
+                          submitCount && errors.description
+                        )}
+                      />
+                      <span className={css.counter}>
+                        <span>{values.description.length}</span>/200
+                      </span>
+                    </div>
+                    <FieldError name="description" />
+                  </div>
+                </div>
+
+                <div className={css.dropFieldsWrapper}>
+                  <div className={css.field}>
+                    <label
+                      className={css.label}
+                      htmlFor={`${fieldId}-category`}
+                    >
+                      Category
+                    </label>
+                    <CustomSelect
+                      id={`${fieldId}-category`}
+                      value={values.category}
+                      onChange={value => setFieldValue('category', value)}
+                      isInvalid={Boolean(submitCount && errors.category)}
+                      options={demoCategories}
+                      placeholder="Select a category"
+                    />
+                    <FieldError name="category" />
+                  </div>
+
+                  <div className={css.field}>
+                    <label className={css.label} htmlFor={`${fieldId}-time`}>
+                      Cooking time
+                    </label>
+                    <div className={css.time}>
+                      <button
+                        className={css.roundBtn}
+                        onClick={() => {
+                          setFieldValue('time', Math.max(1, values.time - 5));
+                          setFieldTouched('time', true, false);
+                        }}
+                        type="button"
+                        aria-label="Decrease cooking time"
+                      >
+                        <svg width="16" height="16" aria-hidden="true">
+                          <use href="/sprite.svg#icon-minus" />
+                        </svg>
+                      </button>
+                      <CustomSelect
+                        className={
+                          touched.time ? css.timeValue : css.timeDefault
+                        }
+                        id={`${fieldId}-time`}
+                        plain
+                        value={String(values.time)}
+                        onChange={value => {
+                          setFieldValue('time', Number(value));
+                          setFieldTouched('time', true, false);
+                        }}
+                        options={timeOptions}
+                        placeholder={`${values.time} min`}
+                      />
+                      <button
+                        onClick={() => {
+                          setFieldValue(
+                            'time',
+                            values.time === 1 ? 5 : values.time + 5
+                          );
+                          setFieldTouched('time', true, false);
+                        }}
+                        className={css.roundBtn}
+                        type="button"
+                        aria-label="Increase cooking time"
+                      >
+                        <svg width="16" height="16" aria-hidden="true">
+                          <use href="/sprite.svg#icon-plus" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className={css.field}>
+                    <label className={css.label} htmlFor={`${fieldId}-area`}>
+                      Area
+                    </label>
+                    <CustomSelect
+                      id={`${fieldId}-area`}
+                      value={values.area}
+                      onChange={value => setFieldValue('area', value)}
+                      isInvalid={Boolean(submitCount && errors.area)}
+                      options={demoAreas}
+                      placeholder="Area"
+                    />
+                    <FieldError name="area" />
+                  </div>
+
+                  <div className={css.field}>
+                    <label
+                      className={css.label}
+                      htmlFor={`${fieldId}-ingredient`}
+                    >
+                      Ingredients
+                    </label>
+                    <CustomSelect
+                      id={`${fieldId}-ingredient`}
+                      value={ingredientId}
+                      onChange={setIngredientId}
+                      options={demoIngredients}
+                      placeholder="Add the ingredient"
+                    />
+                  </div>
+                  <div className={css.field}>
+                    <div className={css.underline}>
+                      <input
+                        className={css.textInput}
+                        type="text"
+                        maxLength={100}
+                        placeholder="Enter quantity"
+                        aria-label="Ingredient quantity"
+                        aria-invalid={showMeasureError}
+                        value={measure}
+                        onChange={event => setMeasure(event.target.value)}
+                      />
+                    </div>
+                    {showMeasureError && (
+                      <p className={css.error}>
+                        Enter the quantity, e.g. 200 g
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className={css.addIngredientWrapper}>
+                  <button
+                    type="button"
+                    className={css.addBtn}
+                    disabled={!canAddIngredient}
+                  >
+                    Add ingredient
+                    <svg width="20" height="20" aria-hidden="true">
+                      <use href="/sprite.svg#icon-plus" />
+                    </svg>
+                  </button>
+                  <ul className={css.ingredientList}></ul>
+                </div>
+              </div>
+
+              <div className={css.instructionsAndActionsWrapper}>
+                <div className={css.field}>
+                  <label
+                    className={css.label}
+                    htmlFor={`${fieldId}-instructions`}
+                  >
+                    Recipe preparation
+                  </label>
+                  <div className={`${css.underline} ${css.enterRecipeRow}`}>
+                    <Field
+                      as="textarea"
+                      className={css.textInput}
+                      id={`${fieldId}-instructions`}
+                      name="instructions"
+                      maxLength={1000}
+                      rows={1}
+                      placeholder="Enter recipe"
+                      aria-invalid={Boolean(submitCount && errors.instructions)}
+                    />
+                    <span className={css.counter}>
+                      <span>{values.instructions.length}</span>/1000
+                    </span>
+                  </div>
+                  <FieldError name="instructions" />
+                </div>
+
+                <div className={css.actions}>
+                  <button
+                    className={
+                      dirty || hasDraft ? css.trashBtnActive : css.trashBtn
+                    }
+                    type="button"
+                    aria-label="Clear the form"
+                    onClick={() => {
+                      resetForm();
+                      setIngredientId('');
+                      setMeasure('');
+                    }}
+                  >
+                    <svg
+                      className={
+                        dirty || hasDraft ? css.trashActive : css.trash
+                      }
+                      width="20"
+                      height="20"
+                      aria-hidden="true"
+                    >
+                      <use href="/sprite.svg#icon-trash" />
+                    </svg>
+                  </button>
+                  <button
+                    className={css.publishBtn}
+                    type="submit"
+                    disabled={isSubmitting}
+                  >
+                    Publish
+                  </button>
+                </div>
+              </div>
+            </div>
+          </Form>
+        )}
+      </Formik>
+    </section>
+  );
+}

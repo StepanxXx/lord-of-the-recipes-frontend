@@ -1,0 +1,377 @@
+.container {
+  min-width: 320px;
+  max-width: 375px;
+  margin: 0 auto 64px;
+  padding: 0 16px;
+}
+
+.form {
+  --error-color: #ae0000;
+
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.photo {
+  width: 100%;
+  height: 318px;
+  border-radius: 30px;
+  border: 1px dashed var(--gray);
+  text-decoration: underline;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: -0.02em;
+  color: var(--black);
+}
+
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.uploadSvg {
+  width: 50px;
+  height: 50px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+.specsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.dropFieldsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.nameField {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.title {
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 133%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--black);
+  border: none;
+  padding: 0;
+}
+
+.textInput {
+  resize: none;
+  width: 100%;
+  border: none;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: -0.02em;
+  color: var(--black);
+  height: 20px;
+  padding: 0;
+}
+
+textarea.textInput {
+  height: auto;
+  field-sizing: content;
+}
+
+.counter {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: -0.02em;
+  color: var(--gray);
+}
+
+.title::placeholder,
+.textInput::placeholder {
+  color: var(--gray);
+  opacity: 1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 150%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--black);
+}
+
+.time {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+}
+
+.timeDefault,
+.timeValue {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: -0.02em;
+  color: var(--black);
+}
+
+.timeDefault {
+  color: var(--gray);
+}
+
+.roundBtn {
+  border: 1px solid var(--gray);
+  border-radius: 30px;
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+}
+
+.underline {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--gray);
+}
+
+.addBtn {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  border: 1px solid var(--main-color);
+  border-radius: 30px;
+  padding: 14px 20px;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--main-color);
+}
+
+.addBtn:disabled {
+  border-color: var(--gray);
+  color: var(--gray);
+  cursor: not-allowed;
+}
+
+.instructionsAndActionsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.enterRecipeRow {
+  margin-top: 24px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+
+.trash {
+  color: var(--gray);
+}
+
+.trashBtn {
+  border: 1px solid var(--gray);
+  border-radius: 30px;
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+}
+
+.trashBtnActive {
+  border: 1px solid var(--black);
+  border-radius: 30px;
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+}
+
+.trashActive {
+  color: var(--black);
+}
+
+.publishBtn {
+  border-radius: 30px;
+  padding: 14px 32px;
+  background-color: var(--main-color);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.publishBtn:disabled {
+  background-color: var(--gray);
+  cursor: wait;
+}
+
+.title,
+.textInput {
+  outline: none;
+}
+
+.textInput:not(:placeholder-shown) + .counter span {
+  color: var(--black);
+}
+
+.photo,
+.underline {
+  transition: border-color var(--transition-time);
+}
+
+.uploadSvg,
+.uploadText {
+  transition: transform var(--transition-time);
+}
+
+.title::placeholder,
+.counter span,
+.timeDefault,
+.timeValue,
+.trash,
+.trashActive {
+  transition: color var(--transition-time);
+}
+
+.roundBtn,
+.trashBtn,
+.trashBtnActive,
+.addBtn,
+.publishBtn {
+  transition:
+    background-color var(--transition-time),
+    border-color var(--transition-time),
+    color var(--transition-time);
+}
+
+.title:hover::placeholder,
+.title:focus::placeholder {
+  color: var(--black);
+}
+
+.timeDefault:hover,
+.timeDefault:focus-within {
+  color: var(--black);
+}
+
+.underline:hover,
+.underline:focus-within {
+  border-color: var(--black);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .title:placeholder-shown:hover,
+  .title:placeholder-shown:focus {
+    mask: linear-gradient(110deg, #000 45%, rgb(0 0 0 / 0.25) 50%, #000 55%)
+      100% 0 / 300% 100% no-repeat;
+    animation: shine 2s linear infinite;
+  }
+}
+
+@keyframes shine {
+  from {
+    mask-position: 100% 0;
+  }
+
+  to {
+    mask-position: 0 0;
+  }
+}
+
+@media (hover: hover) {
+  .photo:hover,
+  .photo:has(:focus-visible) {
+    border-color: var(--black);
+  }
+
+  .photo:hover .uploadSvg,
+  .photo:hover .uploadText,
+  .photo:has(:focus-visible) .uploadSvg,
+  .photo:has(:focus-visible) .uploadText {
+    transform: scale(1.1);
+  }
+
+  .roundBtn:hover,
+  .roundBtn:focus-visible,
+  .trashBtnActive:hover,
+  .trashBtnActive:focus-visible,
+  .addBtn:enabled:hover,
+  .addBtn:enabled:focus-visible {
+    border-color: var(--black);
+    background-color: var(--black);
+    color: var(--white);
+  }
+
+  .trashBtnActive:hover .trashActive,
+  .trashBtnActive:focus-visible .trashActive {
+    color: var(--white);
+  }
+
+  .publishBtn:enabled:hover,
+  .publishBtn:enabled:focus-visible {
+    background-color: var(--black);
+  }
+}
+
+.underline:has([aria-invalid='true']) {
+  border-color: var(--error-color);
+}
+
+.title[aria-invalid='true'],
+.title[aria-invalid='true']::placeholder,
+.textInput[aria-invalid='true'],
+.textInput[aria-invalid='true']::placeholder,
+.textInput[aria-invalid='true'] + .counter,
+.textInput[aria-invalid='true'] + .counter span {
+  color: var(--error-color);
+}
+
+.error {
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.02em;
+  color: var(--error-color);
+}

@@ -1,0 +1,127 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: -0.02em;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--gray);
+  border-radius: 30px;
+  transition: border-color var(--transition-time);
+}
+
+.trigger:hover,
+.trigger:focus-visible,
+.trigger[aria-expanded='true'] {
+  border-color: var(--black);
+}
+
+.value {
+  color: var(--black);
+}
+
+.placeholder {
+  color: var(--gray);
+}
+
+.trigger.invalid {
+  border-color: var(--error-color);
+}
+
+.trigger.invalid .placeholder {
+  color: var(--error-color);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--black);
+  transition: transform var(--transition-time);
+}
+
+.iconOpen {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  width: 100%;
+  padding: 16px 6px 16px 18px;
+  border: 1px solid var(--gray);
+  border-radius: 20px;
+  background-color: var(--white);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 254px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.list::-webkit-scrollbar-thumb {
+  min-height: 40px;
+  border-radius: 3px;
+  background-color: var(--gray);
+}
+
+.list::-webkit-scrollbar-thumb:hover {
+  background-color: var(--black);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray) transparent;
+  }
+}
+
+.option {
+  width: 100%;
+  text-align: left;
+  color: var(--black);
+  transition: color var(--transition-time);
+}
+
+.option:hover,
+.option[aria-pressed='true'] {
+  color: var(--gray);
+}
+
+.plain {
+  position: static;
+  width: auto;
+}
+
+.plain .trigger {
+  height: auto;
+  padding: 0;
+  border: none;
+}
+
+.plain .value,
+.plain .placeholder {
+  color: inherit;
+}
+
+.plain .icon {
+  display: none;
+}
