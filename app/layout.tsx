@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Mulish } from 'next/font/google';
 import type { ReactNode } from 'react';
+import AuthProvider from '@/components/AuthProvider/AuthProvider';
+import ModalRoot from '@/components/ModalRoot/ModalRoot';
 import TanStackProvider from '@/components/TanStackProvider/TanStackProvider';
 import ToastProvider from '@/components/ToastProvider/ToastProvider';
 import baseUrl from '@/lib/getBaseUrl';
@@ -57,7 +59,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <body className={mulish.variable}>
         <TanStackProvider>
-          {children}
+          <AuthProvider>
+            {children}
+            <ModalRoot />
+          </AuthProvider>
           <ToastProvider />
         </TanStackProvider>
       </body>

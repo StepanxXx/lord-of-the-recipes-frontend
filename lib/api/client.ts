@@ -3,8 +3,12 @@ import axios, {
   type AxiosRequestConfig,
   type InternalAxiosRequestConfig,
 } from 'axios';
+import { withAuthLock } from '@/lib/authLock';
+import { isUnauthorizedError } from './errors';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
+
+export const AUTH_TIMEOUT_MS = 60_000;
 
 type RetryableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
@@ -16,9 +20,14 @@ type RefreshResponse = {
 
 let accessToken: string | null = null;
 let refreshRequest: Promise<string> | null = null;
+let onSessionExpired: (() => void) | null = null;
 
 export const setAccessToken = (token: string | null) => {
   accessToken = token;
+};
+
+export const setSessionExpiredHandler = (handler: () => void) => {
+  onSessionExpired = handler;
 };
 
 export const api = axios.create({
@@ -31,23 +40,23 @@ export const api = axios.create({
 
 const refreshClient = axios.create({
   baseURL: API_URL,
+  timeout: AUTH_TIMEOUT_MS,
   withCredentials: true,
   headers: {
     Accept: 'application/json',
   },
 });
 
-const refreshAccessToken = async () => {
+export const refreshAccessToken = async () => {
   if (!refreshRequest) {
-    refreshRequest = refreshClient
-      .post<RefreshResponse>('/auth/refresh')
-      .then(({ data }) => {
-        setAccessToken(data.accessToken);
-        return data.accessToken;
-      })
-      .finally(() => {
-        refreshRequest = null;
-      });
+    refreshRequest = withAuthLock(async () => {
+      const { data } =
+        await refreshClient.post<RefreshResponse>('/auth/refresh');
+      setAccessToken(data.accessToken);
+      return data.accessToken;
+    }).finally(() => {
+      refreshRequest = null;
+    });
   }
 
   return refreshRequest;
@@ -88,6 +97,11 @@ api.interceptors.response.use(
       return api(request);
     } catch (refreshError) {
       setAccessToken(null);
+
+      if (isUnauthorizedError(refreshError)) {
+        onSessionExpired?.();
+      }
+
       return Promise.reject(refreshError);
     }
   }
