@@ -1,5 +1,3 @@
-// curl --location 'http://localhost:3000/api/categories'
-
 import { api } from '@/lib/api/client';
 
 export interface Category {

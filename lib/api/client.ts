@@ -6,7 +6,8 @@ import axios, {
 
 import type { RefreshResponse } from '@/types/auth';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
 type RetryableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
