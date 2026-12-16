@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Mulish } from 'next/font/google';
 import type { ReactNode } from 'react';
 import AuthProvider from '@/components/AuthProvider/AuthProvider';
-import AuthModalsHost from '@/components/Modals/AuthModalsHost';
+import AuthModalsHost from '@/components/AuthModalsHost/AuthModalsHost';
 import TanStackProvider from '@/components/TanStackProvider/TanStackProvider';
 import ToastProvider from '@/components/ToastProvider/ToastProvider';
 import baseUrl from '@/lib/getBaseUrl';

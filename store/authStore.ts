@@ -1,12 +1,15 @@
 'use client';
 
 import { create } from 'zustand';
-import { setAccessToken } from '@/lib/api/client';
+import {
+  onSessionExpired,
+  refreshAccessToken,
+  setAccessToken,
+} from '@/lib/api/client';
 import {
   getCurrentUserRequest,
   loginRequest,
   logoutRequest,
-  refreshSessionRequest,
   registerRequest,
 } from '@/lib/api/auth';
 import type {
@@ -30,7 +33,9 @@ type AuthState = {
   initAuth: () => Promise<void>;
 };
 
-export const useAuthStore = create<AuthState>(set => ({
+let initialization: Promise<void> | undefined;
+
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isAuthenticated: false,
   isInitializing: true,
@@ -40,18 +45,21 @@ export const useAuthStore = create<AuthState>(set => ({
   closeModal: () => set({ activeModal: null }),
 
   register: async payload => {
+    await get().initAuth();
     const { user } = await registerRequest(payload);
     // Close modal automatically once registration succeeds
     set({ user, isAuthenticated: true, activeModal: null });
   },
 
   login: async payload => {
+    await get().initAuth();
     const { user } = await loginRequest(payload);
     // Close modal automatically once sign-in succeeds
     set({ user, isAuthenticated: true, activeModal: null });
   },
 
   logout: async () => {
+    await get().initAuth();
     try {
       await logoutRequest();
     } finally {
@@ -60,18 +68,29 @@ export const useAuthStore = create<AuthState>(set => ({
     }
   },
 
-  // Restores the session and loads the current user profile on page reload
-  initAuth: async () => {
-    set({ isInitializing: true });
-    try {
-      await refreshSessionRequest();
-      const user = await getCurrentUserRequest();
-      set({ user, isAuthenticated: true });
-    } catch {
-      setAccessToken(null);
-      set({ user: null, isAuthenticated: false });
-    } finally {
-      set({ isInitializing: false });
-    }
+  initAuth: () => {
+    initialization ??= (async () => {
+      try {
+        await refreshAccessToken();
+        const user = await getCurrentUserRequest();
+        set({ user, isAuthenticated: true });
+      } catch {
+        setAccessToken(null);
+        set({ user: null, isAuthenticated: false });
+      } finally {
+        set({ isInitializing: false });
+      }
+    })();
+
+    return initialization;
   },
 }));
+
+onSessionExpired(() => {
+  const { activeModal } = useAuthStore.getState();
+  useAuthStore.setState({
+    user: null,
+    isAuthenticated: false,
+    activeModal: activeModal === 'logout' ? null : activeModal,
+  });
+});

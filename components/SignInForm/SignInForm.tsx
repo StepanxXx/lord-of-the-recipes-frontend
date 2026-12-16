@@ -50,6 +50,7 @@ export default function SignInForm() {
               <Field
                 id="signin-email"
                 name="email"
+                autoComplete="username"
                 type="email"
                 placeholder="Email"
               />
@@ -61,6 +62,7 @@ export default function SignInForm() {
               <Field
                 id="signin-password"
                 name="password"
+                autoComplete="current-password"
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Password"
               />

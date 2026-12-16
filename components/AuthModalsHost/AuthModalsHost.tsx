@@ -1,14 +1,14 @@
 'use client';
 
 import { useAuthStore } from '@/store/authStore';
-import AuthModal from './AuthModal';
-import SignInForm from './SignInForm';
-import LogOutModal from './LogOutModal';
+import AuthModal from '@/components/AuthModal/AuthModal';
+import SignInForm from '@/components/SignInForm/SignInForm';
+import SignUpForm from '@/components/SignUpForm/SignUpForm';
+import LogOutModal from '@/components/LogOutModal/LogOutModal';
 
 export default function AuthModalsHost() {
   const activeModal = useAuthStore(state => state.activeModal);
   const closeModal = useAuthStore(state => state.closeModal);
-  const openModal = useAuthStore(state => state.openModal);
 
   const labelMap = {
     signup: 'Sign up modal',
@@ -22,16 +22,7 @@ export default function AuthModalsHost() {
       onClose={closeModal}
       ariaLabel={activeModal ? labelMap[activeModal] : 'Authentication modal'}
     >
-      {/* Temporary placeholder until the teammate merges SignUpForm */}
-      {activeModal === 'signup' && (
-        <div>
-          <h2>Sign up</h2>
-          <p>Sign up form is under development.</p>
-          <button type="button" onClick={() => openModal('signin')}>
-            Sign in
-          </button>
-        </div>
-      )}
+      {activeModal === 'signup' && <SignUpForm />}
       {activeModal === 'signin' && <SignInForm />}
       {activeModal === 'logout' && <LogOutModal />}
     </AuthModal>

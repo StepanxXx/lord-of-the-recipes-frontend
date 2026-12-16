@@ -59,6 +59,7 @@ export default function SignUpForm() {
               <Field
                 id="signup-name"
                 name="name"
+                autoComplete="name"
                 type="text"
                 placeholder="Name"
               />
@@ -70,6 +71,7 @@ export default function SignUpForm() {
               <Field
                 id="signup-email"
                 name="email"
+                autoComplete="email"
                 type="email"
                 placeholder="Email"
               />
@@ -81,6 +83,7 @@ export default function SignUpForm() {
               <Field
                 id="signup-password"
                 name="password"
+                autoComplete="new-password"
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Password"
               />

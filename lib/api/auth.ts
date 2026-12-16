@@ -3,7 +3,6 @@ import type {
   AuthResponse,
   AuthUser,
   LoginPayload,
-  RefreshResponse,
   RegisterPayload,
 } from '@/types/auth';
 
@@ -23,16 +22,6 @@ export const loginRequest = async (payload: LoginPayload) => {
     method: 'POST',
     url: '/auth/login',
     data: payload,
-  });
-  setAccessToken(data.accessToken);
-  return data;
-};
-
-export const refreshSessionRequest = async () => {
-  // Refresh cookie is sent automatically via Axios withCredentials
-  const data = await request<RefreshResponse>({
-    method: 'POST',
-    url: '/auth/refresh',
   });
   setAccessToken(data.accessToken);
   return data;
