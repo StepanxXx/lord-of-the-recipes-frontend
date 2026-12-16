@@ -5,3 +5,9 @@
   letter-spacing: -0.02em;
   color: var(--main-color);
 }
+
+@media (min-width: 768px) {
+  .subtitle {
+    max-width: 443px;
+  }
+}
