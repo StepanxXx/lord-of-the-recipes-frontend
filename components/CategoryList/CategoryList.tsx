@@ -3,7 +3,6 @@ import CategoryListItem from '../CategoryListItem/CategoryListItem';
 import { Category } from '@/lib/api/categories';
 import Link from 'next/link';
 
-
 /*
 
 ### CategoryList

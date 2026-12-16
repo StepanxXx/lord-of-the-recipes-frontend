@@ -11,7 +11,7 @@ const CategoryDetailsPage = async ({ params }: Props) => {
   const recipes =
     category == 'all'
       ? await getRecipes()
-      : await getRecipesByCategory({category});
+      : await getRecipesByCategory({ category });
   if (recipes.pagination.total === 0) {
     notFound();
   }
