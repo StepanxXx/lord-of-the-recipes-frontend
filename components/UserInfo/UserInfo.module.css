@@ -34,6 +34,10 @@
   display: block;
 }
 
+.noAvatar {
+  border: 1px solid var(--gray);
+}
+
 .hiddenInput {
   display: none;
 }
@@ -114,7 +118,7 @@
   height: 48px;
   border: none;
   border-radius: 30px;
-  background-color: var(--black);
+  background-color: var(--main-color);
   color: var(--white);
   font-size: 14px;
   font-weight: 700;
@@ -127,7 +131,7 @@
 
 .actionBtn:hover,
 .actionBtn:focus-visible {
-  background-color: var(--main-color);
+  background-color: var(--black);
 }
 
 @media (min-width: 768px) {

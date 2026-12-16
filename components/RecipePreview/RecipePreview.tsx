@@ -26,8 +26,8 @@ export default function RecipePreview({
     <article className={styles.recipeCard}>
       <Image
         src={recipe.thumb || DEFAULT_RECIPE_IMG}
-        alt={recipe.title}
-        className={styles.recipeThumb}
+        alt={recipe.title || 'Recipe preview'}
+        className={`${styles.recipeThumb} ${recipe.thumb ? '' : styles.noThumb}`}
         width={75}
         height={75}
         onError={e => {

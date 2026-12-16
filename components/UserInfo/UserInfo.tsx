@@ -42,8 +42,8 @@ export default function UserInfo({
         <div className={styles.avatarBox}>
           <Image
             src={user.avatar || DEFAULT_AVATAR}
-            alt={user.name}
-            className={styles.avatar}
+            alt={user.name || 'Avatar'}
+            className={`${styles.avatar} ${user.avatar ? '' : styles.noAvatar}`}
             width={80}
             height={80}
             onError={e => {

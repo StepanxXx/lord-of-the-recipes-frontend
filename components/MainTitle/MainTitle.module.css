@@ -6,4 +6,11 @@
   text-transform: uppercase;
   color: var(--black);
   overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 768px) {
+  .title {
+    margin-bottom: 20px;
+  }
 }

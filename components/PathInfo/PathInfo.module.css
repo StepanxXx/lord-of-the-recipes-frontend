@@ -6,6 +6,7 @@
   line-height: 1.5;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  margin-bottom: 32px;
 }
 
 .item {
@@ -28,4 +29,10 @@
   min-width: 0;
   color: var(--black);
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .list {
+    margin-bottom: 40px;
+  }
 }

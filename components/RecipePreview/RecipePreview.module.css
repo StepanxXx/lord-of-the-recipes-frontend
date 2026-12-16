@@ -13,6 +13,10 @@
   margin-right: 10px;
 }
 
+.noThumb {
+  border: 1px solid var(--gray);
+}
+
 .recipeBody {
   flex: 1;
   min-width: 0;
@@ -60,11 +64,15 @@
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background-color var(--transition-time), border-color var(--transition-time);
+  transition: background-color var(--transition-time),
+    color var(--transition-time),
+    border-color var(--transition-time);
 }
 
 .arrowIcon {
-  fill: var(--black);
+  stroke: currentColor;
+  fill: none;
+  /* fill: var(--black); */
   transition: fill var(--transition-time);
 }
 
@@ -77,11 +85,13 @@
 .circleBtn:focus-visible {
   background-color: var(--black);
   border-color: var(--black);
+  color: var(--white);
 }
 
 .circleBtn:hover svg,
 .circleBtn:focus-visible svg {
   fill: var(--white);
+
 }
 
 @media (min-width: 768px) {

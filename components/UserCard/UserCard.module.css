@@ -20,6 +20,10 @@
   flex-shrink: 0;
 }
 
+.noImage {
+  border: 1px solid var(--gray);
+}
+
 .userDetails {
   display: flex;
   flex-direction: column;
@@ -106,23 +110,21 @@
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background-color var(--transition-time), color var(--transition-time), border-color var(--transition-time);
+  transition: background-color var(--transition-time),
+    color var(--transition-time),
+    border-color var(--transition-time);
 }
 
 .arrowIcon {
-  fill: var(--black);
-  transition: fill var(--transition-time);
+  stroke: currentColor;
+  fill: none;
 }
 
 .circleBtn:hover,
 .circleBtn:focus-visible {
   background-color: var(--black);
   border-color: var(--black);
-}
-
-.circleBtn:hover svg,
-.circleBtn:focus-visible svg {
-  fill: var(--white);
+  color: var(--white);
 }
 
 @media (min-width: 768px) {

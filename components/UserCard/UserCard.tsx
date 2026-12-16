@@ -29,8 +29,8 @@ export default function UserCard({
       <div className={styles.userMain}>
         <Image
           src={user.avatar || DEFAULT_AVATAR}
-          alt={user.name}
-          className={styles.userAvatar}
+          alt={user.name || 'Avatar'}
+          className={`${styles.userAvatar} ${user.avatar ? '' : styles.noImage}`}
           width={60}
           height={60}
           onError={e => {
@@ -60,13 +60,16 @@ export default function UserCard({
         <ul className={styles.userThumbs}>
           {previewRecipes.map(recipe => (
             <li key={recipe.id} className={styles.userThumbItem}>
-              <Link href={`/recipe/${recipe.id}`} aria-label={recipe.title}>
+              <Link
+                href={`/recipe/${recipe.id}`}
+                aria-label={recipe.title || 'Recipe'}
+              >
                 <Image
                   src={recipe.thumb || DEFAULT_RECIPE_IMG}
                   alt={recipe.title || 'Recipe preview'}
                   width={100}
                   height={100}
-                  className={styles.userThumbImg}
+                  className={`${styles.userThumbImg} ${recipe.thumb ? '' : styles.noImage}`}
                   onError={e => {
                     e.currentTarget.src = DEFAULT_RECIPE_IMG;
                   }}
