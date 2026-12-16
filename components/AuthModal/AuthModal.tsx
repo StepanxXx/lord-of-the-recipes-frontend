@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import Icon from '@/components/Icon/Icon';
 import css from './AuthModal.module.css';
 
 type AuthModalProps = {
@@ -51,8 +52,14 @@ export default function AuthModal({
       }}
     >
       <div className={css.content}>
-        <button type="button" onClick={onClose} aria-label="Close modal">
-          ×
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className={css.close}
+          onClick={onClose}
+          aria-label="Close modal"
+        >
+          <Icon name="x" />
         </button>
         {children}
       </div>

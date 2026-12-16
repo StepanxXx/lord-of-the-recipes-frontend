@@ -1,11 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { Formik, Form, Field, ErrorMessage } from 'formik';
+import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import toast from 'react-hot-toast';
+import AuthModalContent from '@/components/AuthModalContent/AuthModalContent';
+import Button from '@/components/Button/Button';
+import FormField from '@/components/FormField/FormField';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { useAuthStore } from '@/store/authStore';
+import css from '@/components/AuthForm/AuthForm.module.css';
 
 const signInSchema = Yup.object({
   email: Yup.string()
@@ -19,16 +22,22 @@ const signInSchema = Yup.object({
 });
 
 export default function SignInForm() {
-  const [showPassword, setShowPassword] = useState(false);
   const login = useAuthStore(state => state.login);
   const openModal = useAuthStore(state => state.openModal);
 
   return (
-    <div>
-      <h2>Sign in</h2>
+    <AuthModalContent
+      title="Sign in"
+      hint="Don't have an account?"
+      switchLabel="Create an account"
+      onSwitch={() => openModal('signup')}
+    >
       <Formik
         initialValues={{ email: '', password: '' }}
         validationSchema={signInSchema}
+        // Validate on submit only, as required by the spec
+        validateOnChange={false}
+        validateOnBlur={false}
         onSubmit={async (values, { setSubmitting }) => {
           try {
             await login({
@@ -43,51 +52,34 @@ export default function SignInForm() {
           }
         }}
       >
-        {({ isSubmitting }) => (
-          <Form noValidate>
-            <div>
-              <label htmlFor="signin-email">Email</label>
-              <Field
-                id="signin-email"
+        {({ values, isSubmitting }) => (
+          <Form className={css.form} noValidate>
+            <div className={css.fields}>
+              <FormField
                 name="email"
-                autoComplete="username"
+                label="Email*"
                 type="email"
-                placeholder="Email"
+                autoComplete="username"
               />
-              <ErrorMessage name="email" component="p" />
-            </div>
-
-            <div>
-              <label htmlFor="signin-password">Password</label>
-              <Field
-                id="signin-password"
+              <FormField
                 name="password"
+                label="Password"
+                type="password"
                 autoComplete="current-password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Password"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(prev => !prev)}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-              <ErrorMessage name="password" component="p" />
             </div>
-
-            <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Signing in...' : 'Sign in'}
-            </button>
+            <Button
+              type="submit"
+              variant={
+                Object.values(values).every(Boolean) ? 'primary' : 'muted'
+              }
+              disabled={isSubmitting}
+            >
+              Sign in
+            </Button>
           </Form>
         )}
       </Formik>
-
-      <p>
-        Don&apos;t have an account?{' '}
-        <button type="button" onClick={() => openModal('signup')}>
-          Create an account
-        </button>
-      </p>
-    </div>
+    </AuthModalContent>
   );
 }

@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { getApiErrorMessage } from '@/lib/api/errors';
+import Button from '@/components/Button/Button';
+import ModalTitle from '@/components/ModalTitle/ModalTitle';
 import { useAuthStore } from '@/store/authStore';
+import css from './LogOutModal.module.css';
 
 export default function LogOutModal() {
   const [isLoading, setIsLoading] = useState(false);
@@ -27,20 +30,16 @@ export default function LogOutModal() {
   };
 
   return (
-    <div>
-      <h2>Log out</h2>
-      <p>Are you logging out? You can always log back in at any time.</p>
-      <div>
-        <button
-          type="button"
-          onClick={handleConfirmLogout}
-          disabled={isLoading}
-        >
+    <div className={css.content}>
+      <ModalTitle>Are you logging out?</ModalTitle>
+      <p className={css.text}>You can always log back in at any time.</p>
+      <div className={css.buttons}>
+        <Button onClick={handleConfirmLogout} disabled={isLoading}>
           {isLoading ? 'Logging out...' : 'Log out'}
-        </button>
-        <button type="button" onClick={closeModal} disabled={isLoading}>
+        </Button>
+        <Button variant="outline" onClick={closeModal} disabled={isLoading}>
           Cancel
-        </button>
+        </Button>
       </div>
     </div>
   );
