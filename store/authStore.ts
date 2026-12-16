@@ -27,6 +27,7 @@ type AuthState = {
   activeModal: ActiveAuthModal;
   openModal: (modal: ActiveAuthModal) => void;
   closeModal: () => void;
+  updateAvatar: (avatar: string | null) => void;
   register: (payload: RegisterPayload) => Promise<void>;
   login: (payload: LoginPayload) => Promise<void>;
   logout: () => Promise<void>;
@@ -43,6 +44,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   openModal: activeModal => set({ activeModal }),
   closeModal: () => set({ activeModal: null }),
+
+  updateAvatar: avatar =>
+    set(state => ({
+      user: state.user ? { ...state.user, avatar } : null,
+    })),
 
   register: async payload => {
     await get().initAuth();
