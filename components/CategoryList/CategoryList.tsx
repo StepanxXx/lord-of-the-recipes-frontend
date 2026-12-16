@@ -28,7 +28,7 @@ export default async function CategoryList({ categories }: CategoryListProps) {
               path={`/recipes/filter/${id}`}
             />
           ))}
-          {categories && (
+          {categories.length > 0 && (
             <li className={css.allCategoriesItem}>
               <Link
                 href="/recipes/filter/all"
