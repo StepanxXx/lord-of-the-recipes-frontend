@@ -1,0 +1,15 @@
+.section {
+  padding-top: 64px;
+}
+
+.link {
+  display: inline-block;
+  margin-top: 16px;
+  text-decoration: underline;
+  transition: opacity var(--transition-time);
+}
+
+.link:hover,
+.link:focus-visible {
+  opacity: var(--hover-opacity);
+}
