@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'res.cloudinary.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'ftp.goit.study',
+      },
     ],
   },
   allowedDevOrigins: process.env.NEXT_DEV_ORIGIN

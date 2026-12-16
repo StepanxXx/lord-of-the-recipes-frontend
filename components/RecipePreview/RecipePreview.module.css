@@ -1,0 +1,137 @@
+.recipeCard {
+  display: flex;
+  align-items: flex-start;
+}
+
+.recipeThumb {
+  width: 75px;
+  height: 75px;
+  border-radius: 15px;
+  background: var(--gray) 50% / cover no-repeat;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+.noThumb {
+  border: 1px solid var(--gray);
+}
+
+.recipeBody {
+  flex: 1;
+  min-width: 0;
+  margin-right: 16px;
+}
+
+.recipeTitle {
+  margin: 0 0 8px;
+  color: var(--black);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -0.32px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recipeDescription {
+  color: var(--gray);
+  letter-spacing: -0.28px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recipeActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.circleBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 100px;
+  border: 1px solid var(--gray);
+  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-time),
+    color var(--transition-time),
+    border-color var(--transition-time);
+}
+
+.arrowIcon {
+  stroke: currentColor;
+  fill: none;
+  /* fill: var(--black); */
+  transition: fill var(--transition-time);
+}
+
+.trashIcon {
+  fill: var(--main-color);
+  transition: fill var(--transition-time);
+}
+
+.circleBtn:hover,
+.circleBtn:focus-visible {
+  background-color: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.circleBtn:hover svg,
+.circleBtn:focus-visible svg {
+  fill: var(--white);
+}
+
+@media (min-width: 768px) {
+  .recipeThumb {
+    width: 100px;
+    height: 100px;
+    margin-right: 16px;
+  }
+
+  .recipeBody {
+    margin-right: 32px;
+  }
+
+  .recipeTitle {
+    margin-bottom: 10px;
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+  }
+
+  .recipeDescription {
+    color: var(--main-color);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.32px;
+  }
+
+  .circleBtn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .arrowIcon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .trashIcon {
+    fill: var(--gray);
+    width: 18px;
+    height: 18px;
+  }
+}
