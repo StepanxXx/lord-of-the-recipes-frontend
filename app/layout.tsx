@@ -1,14 +1,15 @@
+import 'modern-normalize/modern-normalize.css';
+import './reset.css';
+import './globals.css';
 import type { Metadata } from 'next';
 import { Mulish } from 'next/font/google';
 import type { ReactNode } from 'react';
 import AuthProvider from '@/components/AuthProvider/AuthProvider';
 import AuthModalsHost from '@/components/AuthModalsHost/AuthModalsHost';
+import SharedLayout from '@/components/SharedLayout/SharedLayout';
 import TanStackProvider from '@/components/TanStackProvider/TanStackProvider';
 import ToastProvider from '@/components/ToastProvider/ToastProvider';
 import baseUrl from '@/lib/getBaseUrl';
-import 'modern-normalize/modern-normalize.css';
-import './reset.css';
-import './globals.css';
 
 const mulish = Mulish({
   subsets: ['latin'],
@@ -61,7 +62,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <TanStackProvider>
           {/* Restore session state on mount and host global auth modals */}
           <AuthProvider>
-            {children}
+            <SharedLayout>{children}</SharedLayout>
             <AuthModalsHost />
           </AuthProvider>
           <ToastProvider />
