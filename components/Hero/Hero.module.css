@@ -90,7 +90,9 @@
   letter-spacing: -0.02em;
   text-transform: uppercase;
 
-  transition: background-color var(--transition-time);
+  transition:
+    background-color var(--transition-time),
+    color var(--transition-time);
 }
 
 @media only screen and (min-width: 768px) {

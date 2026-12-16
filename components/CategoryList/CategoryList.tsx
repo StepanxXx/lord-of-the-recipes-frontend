@@ -1,9 +1,8 @@
 import css from './CategoryList.module.css';
-import { cache } from 'react';
 import CategoryListItem from '../CategoryListItem/CategoryListItem';
-import { getCategories } from '@/lib/api/categories';
-import { getApiErrorMessage } from '@/lib/api/errors';
-import { API_URL } from '@/lib/api/client';
+import { Category } from '@/lib/api/categories';
+import Link from 'next/link';
+
 
 /*
 
@@ -23,16 +22,11 @@ import { API_URL } from '@/lib/api/client';
 
 */
 
-const getCashedCategories = cache(async () => {
-  try {
-    return await getCategories();
-  } catch (error) {
-    throw getApiErrorMessage(error);
-  }
-});
+interface CategoryListProps {
+  categories: Category[];
+}
 
-export default async function CategoryList() {
-  const categories = await getCashedCategories();
+export default async function CategoryList({ categories }: CategoryListProps) {
   return (
     <section className={css.section}>
       <div className="container">
@@ -48,9 +42,20 @@ export default async function CategoryList() {
               key={id}
               name={name}
               image={`/categories/${name}.avif`}
-              path={`${API_URL}/recipes?category=${id}`}
+              path={`/recipes/filter/${id}`}
             />
           ))}
+          {categories && (
+            <li className={css.allCategoriesItem}>
+              <Link
+                href="/recipes/filter/all"
+                aria-label={`View all recipes`}
+                aria-hidden="true"
+              >
+                All categories
+              </Link>
+            </li>
+          )}
         </ul>
       </div>
     </section>
