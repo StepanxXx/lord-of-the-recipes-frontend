@@ -77,6 +77,7 @@ export default function CustomSelect({
         ref={triggerRef}
         className={`${css.trigger} ${isInvalid ? css.invalid : ''}`}
         aria-expanded={isOpen}
+        disabled={options.length === 0}
         onClick={() => setIsOpen(open => !open)}
       >
         <span className={selectedOption ? css.value : css.placeholder}>

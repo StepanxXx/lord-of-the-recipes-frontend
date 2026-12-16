@@ -26,6 +26,11 @@
   border-color: var(--black);
 }
 
+.trigger:disabled {
+  border-color: var(--gray);
+  cursor: not-allowed;
+}
+
 .value {
   color: var(--black);
 }

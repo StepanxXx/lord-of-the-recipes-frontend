@@ -1,5 +1,9 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
+import { getAreas } from '@/lib/api/areas';
+import { getCategories } from '@/lib/api/categories';
+import { getIngredients } from '@/lib/api/ingredients';
 import { useEffect, useId, useState } from 'react';
 import { ErrorMessage, Field, Form, Formik, useFormikContext } from 'formik';
 import * as Yup from 'yup';
@@ -9,41 +13,14 @@ import CustomSelect, {
 } from '@/components/CustomSelect/CustomSelect';
 import css from './AddRecipeForm.module.css';
 
-const toDemoOptions = (names: string[]): CustomSelectOption[] =>
-  names.map(name => ({ value: name, label: name }));
+const toOptions = (
+  items: { id: string; name: string | null }[] = []
+): CustomSelectOption[] =>
+  items.map(({ id, name }) => ({ value: id, label: name ?? 'No name' }));
 
-const demoCategories = toDemoOptions([
-  'Beef',
-  'Breakfast',
-  'Desserts',
-  'Lamb',
-  'Miscellaneous',
-  'Pasta',
-  'Pork',
-  'Seafood',
-  'Side',
-  'Starter',
-]);
-const demoAreas = toDemoOptions([
-  'French',
-  'Spanish',
-  'Italian',
-  'English',
-  'Norwegian',
-  'Ukrainian',
-]);
 const timeOptions: CustomSelectOption[] = [
   10, 20, 30, 40, 50, 60, 70, 80, 90,
 ].map(minutes => ({ value: String(minutes), label: `${minutes} min` }));
-
-const demoIngredients = toDemoOptions([
-  'Cabbage',
-  'Cucumber',
-  'Tomato',
-  'Corn',
-  'Radish',
-  'Parsley',
-]);
 
 interface AddRecipeFormValues {
   thumb: File | null;
@@ -108,6 +85,33 @@ export default function AddRecipeForm() {
   const [measure, setMeasure] = useState('');
   const [preview, setPreview] = useState('');
   const [photoError, setPhotoError] = useState('');
+
+  const categories = useQuery({
+    queryKey: ['categories'],
+    queryFn: getCategories,
+    staleTime: Infinity,
+  });
+
+  const areas = useQuery({
+    queryKey: ['areas'],
+    queryFn: getAreas,
+    staleTime: Infinity,
+  });
+
+  const ingredients = useQuery({
+    queryKey: ['ingredients'],
+    queryFn: getIngredients,
+    staleTime: Infinity,
+  });
+
+  const lists = [categories, areas, ingredients];
+  const listErrors = lists.some(list => list.isError);
+
+  const retryFetch = () => {
+    lists.forEach(list => {
+      if (list.isError) list.refetch();
+    });
+  };
 
   useEffect(() => {
     return () => {
@@ -242,6 +246,19 @@ export default function AddRecipeForm() {
                   </div>
                 </div>
 
+                {listErrors && (
+                  <div className={css.listError}>
+                    <p className={css.error}>Could not load the lists</p>
+                    <button
+                      className={css.retryBtn}
+                      type="button"
+                      onClick={retryFetch}
+                    >
+                      Try again
+                    </button>
+                  </div>
+                )}
+
                 <div className={css.dropFieldsWrapper}>
                   <div className={css.field}>
                     <label
@@ -255,8 +272,10 @@ export default function AddRecipeForm() {
                       value={values.category}
                       onChange={value => setFieldValue('category', value)}
                       isInvalid={Boolean(submitCount && errors.category)}
-                      options={demoCategories}
-                      placeholder="Select a category"
+                      options={toOptions(categories.data)}
+                      placeholder={
+                        categories.isPending ? 'Loading…' : 'Select a category'
+                      }
                     />
                     <FieldError name="category" />
                   </div>
@@ -321,8 +340,8 @@ export default function AddRecipeForm() {
                       value={values.area}
                       onChange={value => setFieldValue('area', value)}
                       isInvalid={Boolean(submitCount && errors.area)}
-                      options={demoAreas}
-                      placeholder="Area"
+                      options={toOptions(areas.data)}
+                      placeholder={areas.isPending ? 'Loading…' : 'Area'}
                     />
                     <FieldError name="area" />
                   </div>
@@ -338,8 +357,12 @@ export default function AddRecipeForm() {
                       id={`${fieldId}-ingredient`}
                       value={ingredientId}
                       onChange={setIngredientId}
-                      options={demoIngredients}
-                      placeholder="Add the ingredient"
+                      options={toOptions(ingredients.data)}
+                      placeholder={
+                        ingredients.isPending
+                          ? 'Loading…'
+                          : 'Add the ingredient'
+                      }
                     />
                   </div>
                   <div className={css.field}>
