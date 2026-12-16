@@ -1,3 +1,6 @@
+import 'modern-normalize/modern-normalize.css';
+import './reset.css';
+import './globals.css';
 import type { Metadata } from 'next';
 import { Mulish } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -6,9 +9,6 @@ import AuthModalsHost from '@/components/AuthModalsHost/AuthModalsHost';
 import TanStackProvider from '@/components/TanStackProvider/TanStackProvider';
 import ToastProvider from '@/components/ToastProvider/ToastProvider';
 import baseUrl from '@/lib/getBaseUrl';
-import 'modern-normalize/modern-normalize.css';
-import './reset.css';
-import './globals.css';
 
 const mulish = Mulish({
   subsets: ['latin'],

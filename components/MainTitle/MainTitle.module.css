@@ -1,0 +1,9 @@
+.title {
+  font-weight: 800;
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-line);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--black);
+  overflow-wrap: anywhere;
+}

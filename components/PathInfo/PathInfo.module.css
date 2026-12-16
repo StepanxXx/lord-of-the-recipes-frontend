@@ -1,0 +1,31 @@
+.list {
+  display: flex;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.item {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  color: var(--gray);
+}
+
+.link {
+  transition: color var(--transition-time);
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--black);
+}
+
+.current {
+  min-width: 0;
+  color: var(--black);
+  overflow-wrap: anywhere;
+}
