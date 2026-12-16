@@ -1,0 +1,49 @@
+.dialog {
+  width: calc(100% - 32px);
+  max-width: 343px;
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--black);
+  background-color: var(--white);
+}
+
+.dialog::backdrop {
+  background-color: var(--backdrop-color);
+}
+
+.content {
+  position: relative;
+  padding: 60px 30px;
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  color: var(--black);
+  transition: opacity var(--transition-time);
+}
+
+.close:hover,
+.close:focus-visible {
+  opacity: var(--hover-opacity);
+}
+
+@media screen and (min-width: 768px) {
+  .dialog {
+    max-width: 560px;
+    border-radius: var(--radius-lg);
+  }
+
+  .content {
+    padding: 80px;
+  }
+
+  .close {
+    top: 20px;
+    right: 20px;
+  }
+}
