@@ -4,21 +4,29 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 
+import type { RefreshResponse } from '@/types/auth';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
 type RetryableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
 };
 
-type RefreshResponse = {
-  accessToken: string;
-};
-
 let accessToken: string | null = null;
 let refreshRequest: Promise<string> | null = null;
+let tokenVersion = 0;
+const sessionExpiredListeners = new Set<() => void>();
+
+export const onSessionExpired = (listener: () => void) => {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+};
 
 export const setAccessToken = (token: string | null) => {
   accessToken = token;
+  tokenVersion += 1;
 };
 
 export const api = axios.create({
@@ -37,13 +45,24 @@ const refreshClient = axios.create({
   },
 });
 
-const refreshAccessToken = async () => {
+export const refreshAccessToken = async () => {
   if (!refreshRequest) {
+    const version = tokenVersion;
     refreshRequest = refreshClient
       .post<RefreshResponse>('/auth/refresh')
       .then(({ data }) => {
+        if (version !== tokenVersion) {
+          throw new Error('Session changed while refreshing.');
+        }
         setAccessToken(data.accessToken);
         return data.accessToken;
+      })
+      .catch(error => {
+        if (version === tokenVersion) {
+          setAccessToken(null);
+          sessionExpiredListeners.forEach(listener => listener());
+        }
+        throw error;
       })
       .finally(() => {
         refreshRequest = null;
@@ -87,7 +106,6 @@ api.interceptors.response.use(
       request.headers.Authorization = `Bearer ${token}`;
       return api(request);
     } catch (refreshError) {
-      setAccessToken(null);
       return Promise.reject(refreshError);
     }
   }
