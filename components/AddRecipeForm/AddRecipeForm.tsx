@@ -1,10 +1,14 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { getAreas } from '@/lib/api/areas';
 import { getCategories } from '@/lib/api/categories';
+import { getApiErrorMessage } from '@/lib/api/errors';
 import { getIngredients } from '@/lib/api/ingredients';
-import { useEffect, useId, useState } from 'react';
+import { createRecipe } from '@/lib/api/recipes';
+import { useEffect, useId, useState, useTransition } from 'react';
 import { ErrorMessage, Field, Form, Formik, useFormikContext } from 'formik';
 import * as Yup from 'yup';
 import Image from 'next/image';
@@ -65,7 +69,15 @@ const Schema = Yup.object({
   area: Yup.string().required('Select an area'),
   time: Yup.number().integer().min(1).required(),
   instructions: requiredText(1000, 'Enter the recipe'),
-  ingredients: Yup.array().min(1, 'Add at least one ingredient'),
+  ingredients: Yup.array()
+    .of(
+      Yup.object({
+        id: Yup.string().required(),
+        measure: Yup.string().required(),
+      })
+    )
+    .min(1, 'Add at least one ingredient')
+    .required(),
 });
 
 const initialValues: AddRecipeFormValues = {
@@ -86,8 +98,25 @@ function FieldError({ name }: { name: keyof AddRecipeFormValues }) {
   return <ErrorMessage className={css.error} name={name} component="p" />;
 }
 
+function ScrollToError() {
+  const { submitCount, isSubmitting } = useFormikContext();
+
+  useEffect(() => {
+    if (submitCount === 0 || isSubmitting) return;
+
+    document
+      .getElementsByClassName(css.error)[0]
+      ?.scrollIntoView({ block: 'center' });
+  }, [submitCount, isSubmitting]);
+
+  return null;
+}
+
 export default function AddRecipeForm() {
   const fieldId = useId();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [isRedirecting, startRedirect] = useTransition();
   const [ingredientId, setIngredientId] = useState('');
   const [measure, setMeasure] = useState('');
   const [preview, setPreview] = useState('');
@@ -138,8 +167,18 @@ export default function AddRecipeForm() {
     setShowDraftError(false);
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (values: AddRecipeFormValues) => {
     if (hasDraft) return;
+
+    try {
+      const { id } = await createRecipe(Schema.cast(values));
+      queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['user-tab'] });
+      toast.success('Recipe published');
+      startRedirect(() => router.push(`/recipe/${id}`));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    }
   };
 
   return (
@@ -161,6 +200,7 @@ export default function AddRecipeForm() {
           resetForm,
         }) => (
           <Form className={css.form}>
+            <ScrollToError />
             <div className={css.photoField}>
               <div className={`${css.photo} ${preview ? css.photoFilled : ''}`}>
                 {preview ? (
@@ -547,7 +587,7 @@ export default function AddRecipeForm() {
                   <button
                     className={css.publishBtn}
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isRedirecting}
                     onClick={() => setShowDraftError(hasDraft)}
                   >
                     Publish
