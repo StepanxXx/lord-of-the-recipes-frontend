@@ -64,7 +64,8 @@
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background-color var(--transition-time),
+  transition:
+    background-color var(--transition-time),
     color var(--transition-time),
     border-color var(--transition-time);
 }
@@ -91,7 +92,6 @@
 .circleBtn:hover svg,
 .circleBtn:focus-visible svg {
   fill: var(--white);
-
 }
 
 @media (min-width: 768px) {

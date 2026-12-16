@@ -26,7 +26,9 @@
   justify-content: center;
   cursor: pointer;
   user-select: none;
-  transition: border-color var(--transition-time), color var(--transition-time);
+  transition:
+    border-color var(--transition-time),
+    color var(--transition-time);
 }
 
 /* .pageLink:hover,

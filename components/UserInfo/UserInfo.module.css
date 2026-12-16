@@ -56,7 +56,9 @@
   background-color: var(--black);
   transform: translateX(-50%);
   border: 1px solid var(--black);
-  transition: background-color var(--transition-time), border-color var(--transition-time);
+  transition:
+    background-color var(--transition-time),
+    border-color var(--transition-time);
   cursor: pointer;
 }
 
