@@ -216,6 +216,67 @@ textarea.textInput {
   border-bottom: 1px solid var(--gray);
 }
 
+.addIngredientWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.ingredientList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.ingredientCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ingredientImage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 75px;
+  height: 75px;
+  border: 1px solid var(--gray);
+  border-radius: 15px;
+}
+
+.ingredientInfo {
+  min-width: 0;
+  margin-block: 14px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.ingredientMeasure {
+  color: var(--gray);
+}
+
+.ingredientName {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: -0.02em;
+}
+
+.removeBtn {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
 .addBtn {
   display: flex;
   flex-direction: row;
@@ -309,6 +370,7 @@ textarea.textInput {
 }
 
 .photo,
+.ingredientImage,
 .underline {
   transition: border-color var(--transition-time);
 }
@@ -323,7 +385,8 @@ textarea.textInput {
 .timeDefault,
 .timeValue,
 .trash,
-.trashActive {
+.trashActive,
+.removeBtn {
   transition: color var(--transition-time);
 }
 
@@ -373,6 +436,20 @@ textarea.textInput {
 }
 
 @media (hover: hover) {
+  .removeBtn {
+    color: var(--gray);
+  }
+
+  .ingredientCard:hover .removeBtn,
+  .ingredientCard:has(:focus-visible) .removeBtn {
+    color: var(--black);
+  }
+
+  .ingredientCard:hover .ingredientImage,
+  .ingredientCard:has(:focus-visible) .ingredientImage {
+    border-color: var(--black);
+  }
+
   .photo:hover,
   .photo:has(:focus-visible) {
     border-color: var(--black);

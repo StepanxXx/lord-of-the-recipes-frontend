@@ -22,6 +22,10 @@ const timeOptions: CustomSelectOption[] = [
   10, 20, 30, 40, 50, 60, 70, 80, 90,
 ].map(minutes => ({ value: String(minutes), label: `${minutes} min` }));
 
+interface AddedIngredient {
+  id: string;
+  measure: string;
+}
 interface AddRecipeFormValues {
   thumb: File | null;
   title: string;
@@ -30,6 +34,7 @@ interface AddRecipeFormValues {
   area: string;
   time: number;
   instructions: string;
+  ingredients: AddedIngredient[];
 }
 
 const hasLetterOrDigit = /[\p{L}\p{N}]/u;
@@ -60,6 +65,7 @@ const Schema = Yup.object({
   area: Yup.string().required('Select an area'),
   time: Yup.number().integer().min(1).required(),
   instructions: requiredText(1000, 'Enter the recipe'),
+  ingredients: Yup.array().min(1, 'Add at least one ingredient'),
 });
 
 const initialValues: AddRecipeFormValues = {
@@ -70,6 +76,7 @@ const initialValues: AddRecipeFormValues = {
   area: '',
   time: 10,
   instructions: '',
+  ingredients: [],
 };
 
 function FieldError({ name }: { name: keyof AddRecipeFormValues }) {
@@ -85,6 +92,7 @@ export default function AddRecipeForm() {
   const [measure, setMeasure] = useState('');
   const [preview, setPreview] = useState('');
   const [photoError, setPhotoError] = useState('');
+  const [showDraftError, setShowDraftError] = useState(false);
 
   const categories = useQuery({
     queryKey: ['categories'],
@@ -124,7 +132,16 @@ export default function AddRecipeForm() {
   const hasDraft = ingredientId !== '' || measure !== '';
   const showMeasureError = measure.trim() !== '' && !isMeasureValid;
 
-  const handleSubmit = async () => {};
+  const clearDraft = () => {
+    setIngredientId('');
+    setMeasure('');
+    setShowDraftError(false);
+  };
+
+  const handleSubmit = async () => {
+    if (hasDraft) return;
+  };
+
   return (
     <section className={css.container}>
       <Formik
@@ -357,7 +374,13 @@ export default function AddRecipeForm() {
                       id={`${fieldId}-ingredient`}
                       value={ingredientId}
                       onChange={setIngredientId}
-                      options={toOptions(ingredients.data)}
+                      isInvalid={Boolean(submitCount && errors.ingredients)}
+                      options={toOptions(
+                        ingredients.data?.filter(
+                          ({ id }) =>
+                            !values.ingredients.some(added => added.id === id)
+                        )
+                      )}
                       placeholder={
                         ingredients.isPending
                           ? 'Loading…'
@@ -383,6 +406,22 @@ export default function AddRecipeForm() {
                         Enter the quantity, e.g. 200 g
                       </p>
                     )}
+                    {showDraftError && hasDraft ? (
+                      <div className={css.listError}>
+                        <p className={css.error}>
+                          Add the ingredient or clear the fields
+                        </p>
+                        <button
+                          className={css.retryBtn}
+                          type="button"
+                          onClick={clearDraft}
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    ) : (
+                      <FieldError name="ingredients" />
+                    )}
                   </div>
                 </div>
                 <div className={css.addIngredientWrapper}>
@@ -390,13 +429,67 @@ export default function AddRecipeForm() {
                     type="button"
                     className={css.addBtn}
                     disabled={!canAddIngredient}
+                    onClick={() => {
+                      setFieldValue('ingredients', [
+                        ...values.ingredients,
+                        { id: ingredientId, measure: measure.trim() },
+                      ]);
+                      clearDraft();
+                    }}
                   >
                     Add ingredient
                     <svg width="20" height="20" aria-hidden="true">
                       <use href="/sprite.svg#icon-plus" />
                     </svg>
                   </button>
-                  <ul className={css.ingredientList}></ul>
+                  {values.ingredients.length > 0 && (
+                    <ul className={css.ingredientList}>
+                      {values.ingredients.map(added => {
+                        const ingredient = ingredients.data?.find(
+                          ({ id }) => id === added.id
+                        );
+                        const name = ingredient?.name ?? 'No name';
+
+                        return (
+                          <li className={css.ingredientCard} key={added.id}>
+                            <div className={css.ingredientImage}>
+                              {ingredient?.img && (
+                                <Image
+                                  src={ingredient.img}
+                                  alt=""
+                                  width={55}
+                                  height={55}
+                                />
+                              )}
+                            </div>
+                            <div className={css.ingredientInfo}>
+                              <p className={css.ingredientName}>{name}</p>
+                              <p className={css.ingredientMeasure}>
+                                {added.measure}
+                              </p>
+                            </div>
+                            <button
+                              className={css.removeBtn}
+                              type="button"
+                              aria-label={`Remove ${name}`}
+                              onClick={() =>
+                                setFieldValue(
+                                  'ingredients',
+                                  values.ingredients.filter(
+                                    ({ id }) => id !== added.id
+                                  )
+                                )
+                              }
+                            >
+                              <svg width="16" height="16" aria-hidden="true">
+                                <use href="/sprite.svg#icon-x" />
+                              </svg>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </div>
               </div>
 
@@ -435,8 +528,7 @@ export default function AddRecipeForm() {
                     aria-label="Clear the form"
                     onClick={() => {
                       resetForm();
-                      setIngredientId('');
-                      setMeasure('');
+                      clearDraft();
                       setPreview('');
                       setPhotoError('');
                     }}
@@ -456,6 +548,7 @@ export default function AddRecipeForm() {
                     className={css.publishBtn}
                     type="submit"
                     disabled={isSubmitting}
+                    onClick={() => setShowDraftError(hasDraft)}
                   >
                     Publish
                   </button>
