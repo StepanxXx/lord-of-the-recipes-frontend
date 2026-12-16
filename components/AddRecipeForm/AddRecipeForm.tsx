@@ -182,7 +182,7 @@ export default function AddRecipeForm() {
   };
 
   return (
-    <section className={css.container}>
+    <section>
       <Formik
         initialValues={initialValues}
         onSubmit={handleSubmit}
@@ -351,7 +351,7 @@ export default function AddRecipeForm() {
                         type="button"
                         aria-label="Decrease cooking time"
                       >
-                        <svg width="16" height="16" aria-hidden="true">
+                        <svg className={css.svgTime} aria-hidden="true">
                           <use href="/sprite.svg#icon-minus" />
                         </svg>
                       </button>
@@ -381,14 +381,14 @@ export default function AddRecipeForm() {
                         type="button"
                         aria-label="Increase cooking time"
                       >
-                        <svg width="16" height="16" aria-hidden="true">
+                        <svg className={css.svgTime} aria-hidden="true">
                           <use href="/sprite.svg#icon-plus" />
                         </svg>
                       </button>
                     </div>
                   </div>
 
-                  <div className={css.field}>
+                  <div className={`${css.field} ${css.areaField}`}>
                     <label className={css.label} htmlFor={`${fieldId}-area`}>
                       Area
                     </label>
@@ -428,7 +428,7 @@ export default function AddRecipeForm() {
                       }
                     />
                   </div>
-                  <div className={css.field}>
+                  <div className={`${css.field} ${css.quantityField}`}>
                     <div className={css.underline}>
                       <input
                         className={css.textInput}
@@ -478,7 +478,7 @@ export default function AddRecipeForm() {
                     }}
                   >
                     Add ingredient
-                    <svg width="20" height="20" aria-hidden="true">
+                    <svg className={css.svgAdd} aria-hidden="true">
                       <use href="/sprite.svg#icon-plus" />
                     </svg>
                   </button>
@@ -573,14 +573,7 @@ export default function AddRecipeForm() {
                       setPhotoError('');
                     }}
                   >
-                    <svg
-                      className={
-                        dirty || hasDraft ? css.trashActive : css.trash
-                      }
-                      width="20"
-                      height="20"
-                      aria-hidden="true"
-                    >
+                    <svg width="20" height="20" aria-hidden="true">
                       <use href="/sprite.svg#icon-trash" />
                     </svg>
                   </button>
