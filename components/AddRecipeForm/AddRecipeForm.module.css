@@ -13,27 +13,66 @@
   gap: 32px;
 }
 
+.photoField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: none;
+}
+
 .photo {
+  position: relative;
   width: 100%;
   height: 318px;
   border-radius: 30px;
   border: 1px dashed var(--gray);
-  text-decoration: underline;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 143%;
-  letter-spacing: -0.02em;
   color: var(--black);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .upload {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+}
+
+
+.photoFilled:has(:focus-visible) {
+  outline: 2px solid var(--black);
+  outline-offset: 2px;
+}
+
+.preview {
+  object-fit: cover;
+}
+
+.fileInput {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.uploadText,
+.uploadAnother {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+}
+
+.uploadAnother {
+  align-self: center;
+  margin-top: 8px;
+  color: var(--black);
   cursor: pointer;
 }
 
@@ -357,6 +396,11 @@ textarea.textInput {
 
 .underline:has([aria-invalid='true']) {
   border-color: var(--error-color);
+}
+
+.photo:has([aria-invalid='true']) {
+  border-color: var(--error-color);
+  color: var(--error-color);
 }
 
 .title[aria-invalid='true'],

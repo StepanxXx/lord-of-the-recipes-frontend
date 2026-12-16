@@ -1,8 +1,9 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ErrorMessage, Field, Form, Formik, useFormikContext } from 'formik';
 import * as Yup from 'yup';
+import Image from 'next/image';
 import CustomSelect, {
   type CustomSelectOption,
 } from '@/components/CustomSelect/CustomSelect';
@@ -45,6 +46,7 @@ const demoIngredients = toDemoOptions([
 ]);
 
 interface AddRecipeFormValues {
+  thumb: File | null;
   title: string;
   description: string;
   category: string;
@@ -62,7 +64,19 @@ const requiredText = (max: number, message: string) =>
     .matches(hasLetterOrDigit, message)
     .required(message);
 
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+const getPhotoError = (file: File) => {
+  if (!file.type.startsWith('image/')) {
+    return 'Choose an image';
+  }
+  if (file.size > MAX_PHOTO_SIZE) {
+    return 'File should be less than 5 MB';
+  }
+  return '';
+};
+
 const Schema = Yup.object({
+  thumb: Yup.mixed<File>().required('Add a photo'),
   title: requiredText(255, 'Enter the recipe name'),
   description: requiredText(200, 'Enter a description'),
   category: Yup.string().required('Select a category'),
@@ -72,6 +86,7 @@ const Schema = Yup.object({
 });
 
 const initialValues: AddRecipeFormValues = {
+  thumb: null,
   title: '',
   description: '',
   category: '',
@@ -91,6 +106,14 @@ export default function AddRecipeForm() {
   const fieldId = useId();
   const [ingredientId, setIngredientId] = useState('');
   const [measure, setMeasure] = useState('');
+  const [preview, setPreview] = useState('');
+  const [photoError, setPhotoError] = useState('');
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   const isMeasureValid = hasLetterOrDigit.test(measure);
   const canAddIngredient = ingredientId !== '' && isMeasureValid;
@@ -117,19 +140,58 @@ export default function AddRecipeForm() {
           resetForm,
         }) => (
           <Form className={css.form}>
-            <div className={css.photo}>
-              <input
-                className="visually-hidden"
-                id={`${fieldId}-thumb`}
-                type="file"
-                accept="image/*"
-              />
-              <label className={css.upload} htmlFor={`${fieldId}-thumb`}>
-                <svg className={css.uploadSvg} aria-hidden="true">
-                  <use href="/sprite.svg#icon-camera" />
-                </svg>
-                <span className={css.uploadText}>Upload a photo</span>
-              </label>
+            <div className={css.photoField}>
+              <div className={`${css.photo} ${preview ? css.photoFilled : ''}`}>
+                {preview ? (
+                  <Image
+                    className={css.preview}
+                    src={preview}
+                    alt="Recipe photo preview"
+                    fill
+                  />
+                ) : (
+                  <label className={css.upload} htmlFor={`${fieldId}-thumb`}>
+                    <svg className={css.uploadSvg} aria-hidden="true">
+                      <use href="/sprite.svg#icon-camera" />
+                    </svg>
+                    <span className={css.uploadText}>Upload a photo</span>
+                  </label>
+                )}
+                <input
+                  className={css.fileInput}
+                  id={`${fieldId}-thumb`}
+                  type="file"
+                  accept="image/*"
+                  aria-invalid={Boolean(
+                    photoError || (submitCount && errors.thumb)
+                  )}
+                  onChange={event => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (!file) return;
+
+                    const error = getPhotoError(file);
+                    setPhotoError(error);
+                    if (error) return;
+
+                    setFieldValue('thumb', file);
+                    setPreview(URL.createObjectURL(file));
+                  }}
+                />
+              </div>
+              {preview && (
+                <label
+                  className={css.uploadAnother}
+                  htmlFor={`${fieldId}-thumb`}
+                >
+                  Upload another photo
+                </label>
+              )}
+              {photoError ? (
+                <p className={css.error}>{photoError}</p>
+              ) : (
+                <FieldError name="thumb" />
+              )}
             </div>
             <div className={css.fields}>
               <div className={css.specsWrapper}>
@@ -352,6 +414,8 @@ export default function AddRecipeForm() {
                       resetForm();
                       setIngredientId('');
                       setMeasure('');
+                      setPreview('');
+                      setPhotoError('');
                     }}
                   >
                     <svg
