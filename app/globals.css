@@ -7,6 +7,8 @@
   --error-color: #d93f0b;
   --backdrop-color: rgba(5, 5, 5, 0.6);
 
+  --text-h2-size: 28px;
+  --text-h2-line: 1.14;
   --text-body-size: 14px;
   --text-body-line: 1.43;
 
@@ -20,6 +22,8 @@
 
 @media only screen and (min-width: 768px) {
   :root {
+    --text-h2-size: 40px;
+    --text-h2-line: 1.1;
     --text-body-size: 16px;
     --text-body-line: 1.5;
   }
@@ -34,6 +38,10 @@ body {
   color: var(--main-color);
   background: var(--white);
   font-family: var(--font-family), Arial, Helvetica, sans-serif;
+  font-weight: 500;
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  letter-spacing: -0.02em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
