@@ -1,11 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { Formik, Form, Field, ErrorMessage } from 'formik';
+import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import toast from 'react-hot-toast';
+import AuthModalContent from '@/components/AuthModalContent/AuthModalContent';
+import Button from '@/components/Button/Button';
+import FormField from '@/components/FormField/FormField';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { useAuthStore } from '@/store/authStore';
+import css from '@/components/AuthForm/AuthForm.module.css';
 
 const signUpSchema = Yup.object({
   name: Yup.string()
@@ -26,16 +29,22 @@ const signUpSchema = Yup.object({
 });
 
 export default function SignUpForm() {
-  const [showPassword, setShowPassword] = useState(false);
   const register = useAuthStore(state => state.register);
   const openModal = useAuthStore(state => state.openModal);
 
   return (
-    <div>
-      <h2>Sign up</h2>
+    <AuthModalContent
+      title="Sign up"
+      hint="I already have an account?"
+      switchLabel="Sign in"
+      onSwitch={() => openModal('signin')}
+    >
       <Formik
         initialValues={{ name: '', email: '', password: '' }}
         validationSchema={signUpSchema}
+        // Validate on submit only, as required by the spec
+        validateOnChange={false}
+        validateOnBlur={false}
         onSubmit={async (values, { setSubmitting }) => {
           try {
             // Send only strict fields expected by the backend registerSchema
@@ -52,63 +61,35 @@ export default function SignUpForm() {
           }
         }}
       >
-        {({ isSubmitting }) => (
-          <Form noValidate>
-            <div>
-              <label htmlFor="signup-name">Name</label>
-              <Field
-                id="signup-name"
-                name="name"
-                autoComplete="name"
-                type="text"
-                placeholder="Name"
-              />
-              <ErrorMessage name="name" component="p" />
-            </div>
-
-            <div>
-              <label htmlFor="signup-email">Email</label>
-              <Field
-                id="signup-email"
+        {({ values, isSubmitting }) => (
+          <Form className={css.form} noValidate>
+            <div className={css.fields}>
+              <FormField name="name" label="Name*" autoComplete="name" />
+              <FormField
                 name="email"
-                autoComplete="email"
+                label="Email*"
                 type="email"
-                placeholder="Email"
+                autoComplete="email"
               />
-              <ErrorMessage name="email" component="p" />
-            </div>
-
-            <div>
-              <label htmlFor="signup-password">Password</label>
-              <Field
-                id="signup-password"
+              <FormField
                 name="password"
+                label="Password"
+                type="password"
                 autoComplete="new-password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Password"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(prev => !prev)}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-              <ErrorMessage name="password" component="p" />
             </div>
-
-            <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Signing up...' : 'Sign up'}
-            </button>
+            <Button
+              type="submit"
+              variant={
+                Object.values(values).every(Boolean) ? 'primary' : 'muted'
+              }
+              disabled={isSubmitting}
+            >
+              Create
+            </Button>
           </Form>
         )}
       </Formik>
-
-      <p>
-        Already have an account?{' '}
-        <button type="button" onClick={() => openModal('signin')}>
-          Sign in
-        </button>
-      </p>
-    </div>
+    </AuthModalContent>
   );
 }

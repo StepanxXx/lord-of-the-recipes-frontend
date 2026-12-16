@@ -4,8 +4,25 @@
   --white: #fff;
   --font-family: 'Mulish', sans-serif;
   --main-color: #1a1a1a;
+  --error-color: #d93f0b;
+  --backdrop-color: rgba(5, 5, 5, 0.6);
+
+  --text-body-size: 14px;
+  --text-body-line: 1.43;
+
+  --radius-md: 20px;
+  --radius-lg: 30px;
+
+  --hover-opacity: 0.8;
 
   --transition-time: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media only screen and (min-width: 768px) {
+  :root {
+    --text-body-size: 16px;
+    --text-body-line: 1.5;
+  }
 }
 
 html {
