@@ -100,6 +100,26 @@ export async function getPopularRecipes(signal: AbortSignal) {
   return data;
 }
 
+export async function getFavoriteRecipeIds(signal: AbortSignal) {
+  const ids = new Set<string>();
+  let totalPages = 1;
+
+  for (let page = 1; page <= totalPages; page++) {
+    const { data } = await api.get<RecipeCardsPage>('/recipes/favorites', {
+      params: { page, limit: 100 },
+      signal,
+    });
+    data.data.forEach(({ id }) => ids.add(id));
+    totalPages = data.pagination.totalPages;
+  }
+
+  return ids;
+}
+
+export async function addFavoriteRecipe(recipeId: string): Promise<void> {
+  await api.post(`/recipes/${encodeURIComponent(recipeId)}/favorites`);
+}
+
 export interface CreateRecipeData {
   thumb: File;
   title: string;
