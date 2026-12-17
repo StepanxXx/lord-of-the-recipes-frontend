@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { UserCardItem } from '@/types/user';
+import Icon from '../Icon/Icon';
 import styles from './UserCard.module.css';
 
 interface UserCardProps {
@@ -50,7 +51,7 @@ export default function UserCard({
               className={styles.followBtn}
               onClick={() => onToggleFollow(user.id, isFollowing)}
             >
-              {isFollowing ? 'Following' : 'Follow'}
+              {isFollowing ? 'Unfollow' : 'Follow'}
             </button>
           )}
         </div>
@@ -85,9 +86,7 @@ export default function UserCard({
         className={styles.circleBtn}
         aria-label={`Open profile of ${user.name}`}
       >
-        <svg width="18" height="18" className={styles.arrowIcon}>
-          <use href="/sprite.svg#icon-arrow-up-right" />
-        </svg>
+        <Icon name="arrow-up-right" size={16} className={styles.arrowIcon} />
       </Link>
     </article>
   );
