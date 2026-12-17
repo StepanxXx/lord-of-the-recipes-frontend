@@ -47,7 +47,7 @@ export default async function CategoryList({ categories }: CategoryListProps) {
           the kitchen.
         </Subtitle>
         <ul className={css.grid}>
-          {visibleCategories.map(({ id, name }, key) => (
+          {visibleCategories.map(({ id, name }) => (
             <CategoryListItem
               key={id ?? name}
               id={id}
