@@ -1,75 +1,49 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { useEffect, useState } from 'react';
 import PathInfo from '@/components/PathInfo/PathInfo';
-import {
-  getPopularRecipes,
-  getRecipe,
-  type RecipeCard,
-  type RecipeDetails,
-} from '@/lib/api/recipes';
+import { getPopularRecipes, getRecipe } from '@/lib/api/recipes';
 import PopularRecipes from './PopularRecipes';
 import RecipeAuthor from './RecipeAuthor';
 import RecipeImage from './RecipeImage';
 import styles from './RecipeContent.module.css';
 
-type RecipeState =
-  | { status: 'loading' }
-  | { status: 'not-found' | 'error' }
-  | { status: 'ready'; recipe: RecipeDetails };
+function isMissingRecipe(error: unknown) {
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  return status === 400 || status === 404;
+}
 
 export default function RecipeContent({ id }: { id: string }) {
-  const [detail, setDetail] = useState<RecipeState>({ status: 'loading' });
-  const [popular, setPopular] = useState<RecipeCard[]>();
-  const [popularError, setPopularError] = useState(false);
+  const detail = useQuery({
+    queryKey: ['recipe', id],
+    queryFn: ({ signal }) => getRecipe(id, signal),
+    retry: (failureCount, error) => failureCount < 1 && !isMissingRecipe(error),
+  });
+  const popular = useQuery({
+    queryKey: ['recipes', 'popular'],
+    queryFn: ({ signal }) => getPopularRecipes(signal),
+  });
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    void getRecipe(id, controller.signal).then(
-      recipe => {
-        if (!controller.signal.aborted) setDetail({ status: 'ready', recipe });
-      },
-      error => {
-        if (controller.signal.aborted) return;
-        const code = isAxiosError(error) ? error.response?.status : undefined;
-        setDetail({
-          status: code === 404 || code === 400 ? 'not-found' : 'error',
-        });
-      }
-    );
-
-    void getPopularRecipes(controller.signal).then(
-      recipes => {
-        if (!controller.signal.aborted) setPopular(recipes);
-      },
-      () => {
-        if (!controller.signal.aborted) setPopularError(true);
-      }
-    );
-
-    return () => controller.abort();
-  }, [id]);
-
-  if (detail.status === 'loading') {
+  if (detail.isPending) {
     return (
       <p className={`container ${styles.page}`} role="status">
         Loading recipe...
       </p>
     );
   }
-  if (detail.status !== 'ready') {
+  if (!detail.data) {
     return (
       <p className={`container ${styles.page}`} role="status">
-        {detail.status === 'not-found'
+        {isMissingRecipe(detail.error)
           ? 'Recipe not found.'
           : 'Could not load the recipe.'}
       </p>
     );
   }
 
-  const { recipe } = detail;
+  const recipe = detail.data;
+
   const paragraphs =
     recipe.instructions
       ?.replaceAll('\\r\\n', '\n')
@@ -156,7 +130,10 @@ export default function RecipeContent({ id }: { id: string }) {
         </div>
       </div>
 
-      <PopularRecipes recipes={popular} hasError={popularError} />
+      <PopularRecipes
+        recipes={popular.data}
+        hasError={popular.isError && !popular.data}
+      />
     </article>
   );
 }
