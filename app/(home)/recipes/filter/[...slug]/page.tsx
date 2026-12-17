@@ -1,7 +1,16 @@
-import RecipeFilters from '@/components/RecipeFilters/RecipeFilters';
-import Recipes from '@/components/Recipes/Recipes';
+import RecipesClient from './Recipes.client';
 import { ALL_CATEGORIES_SLUG } from '@/lib/api/recipes';
-import { getCachedAreas, getCachedIngredients } from '@/lib/api/serverCache';
+import {
+  getCachedAreas,
+  getCachedIngredients,
+  getCachedCategories,
+} from '@/lib/api/serverCache';
+import MainTitle from '@/components/MainTitle/MainTitle';
+import Subtitle from '@/components/Subtitle/Subtitle';
+import Link from 'next/link';
+import Icon from '@/components/Icon/Icon';
+
+import css from './RecipesPage.module.css';
 
 type Props = {
   params: Promise<{ slug: string[] }>;
@@ -18,11 +27,13 @@ const CategoryDetailsPage = async ({ params, searchParams }: Props) => {
   const [
     { slug },
     { ingredients: rawIngredients, area: rawArea },
+    categories,
     ingredients,
     areas,
   ] = await Promise.all([
     params,
     searchParams,
+    getCachedCategories(),
     getCachedIngredients(),
     getCachedAreas(),
   ]);
@@ -36,16 +47,27 @@ const CategoryDetailsPage = async ({ params, searchParams }: Props) => {
   const area = getSingleParam(rawArea);
 
   return (
-    <section>
+    <section className={css.section}>
       <div className="container">
-        <RecipeFilters
+        <Link href={'/'} className={css.backBtn}>
+          <Icon name="arrow-back" size={8} /> Back
+        </Link>
+        <MainTitle as="h2">
+          {categories.find(item => item.id === category)?.name ||
+            'All categories'}
+        </MainTitle>
+        <Subtitle>
+          Go on a taste journey, where every sip is a sophisticated creative
+          chord, and every dessert is an expression of the most refined
+          gastronomic desires.
+        </Subtitle>
+        <RecipesClient
           category={category}
           ingredient={ingredient}
           area={area}
           ingredients={ingredients}
           areas={areas}
         />
-        <Recipes category={category} ingredient={ingredient} area={area} />
       </div>
     </section>
   );

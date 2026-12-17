@@ -35,7 +35,7 @@ export default function CategoryListItem({
           className={css.link}
           ariaLabel={`View ${name} recipes`}
         >
-          <Icon name='arrow-up-right' className={css.icon} size={18}/>
+          <Icon name="arrow-up-right" className={css.icon} size={18} />
         </CategoryRecipesButton>
       </div>
     </li>
