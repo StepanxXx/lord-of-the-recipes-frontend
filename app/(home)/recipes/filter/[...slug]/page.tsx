@@ -36,15 +36,17 @@ const CategoryDetailsPage = async ({ params, searchParams }: Props) => {
   const area = getSingleParam(rawArea);
 
   return (
-    <section className="container">
-      <RecipeFilters
-        category={category}
-        ingredient={ingredient}
-        area={area}
-        ingredients={ingredients}
-        areas={areas}
-      />
-      <Recipes category={category} ingredient={ingredient} area={area} />
+    <section>
+      <div className="container">
+        <RecipeFilters
+          category={category}
+          ingredient={ingredient}
+          area={area}
+          ingredients={ingredients}
+          areas={areas}
+        />
+        <Recipes category={category} ingredient={ingredient} area={area} />
+      </div>
     </section>
   );
 };
