@@ -8,6 +8,7 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import { useDebouncedCallback } from 'use-debounce';
+import { syncFavoriteRecipeIds } from '@/hooks/useRecipeFavorites';
 import { useAuthStore } from '@/store/authStore';
 import { TabKey, TabResponse, UserProfileData } from '@/types/user';
 import {
@@ -107,35 +108,36 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   });
 
   const deleteItemMutation = useMutation({
-    mutationFn: async (recipeId: string) => {
-      if (activeTab === 'recipes') {
-        await deleteOwnRecipe(recipeId);
-      } else if (activeTab === 'favorites') {
-        await removeFavoriteRecipe(recipeId);
-      }
-      return recipeId;
-    },
-    onSuccess: () => {
+    mutationFn: ({
+      recipeId,
+      tab,
+    }: {
+      recipeId: string;
+      tab: 'recipes' | 'favorites';
+    }) =>
+      tab === 'recipes'
+        ? deleteOwnRecipe(recipeId)
+        : removeFavoriteRecipe(recipeId),
+    onSuccess: async (_, { recipeId, tab }) => {
       queryClient.setQueryData<UserProfileData>(profileQueryKey, old => {
         if (!old) return old;
-        if (activeTab === 'recipes') {
+        if (tab === 'recipes') {
           return { ...old, recipesCount: Math.max(0, old.recipesCount - 1) };
         }
-        if (activeTab === 'favorites') {
-          return {
-            ...old,
-            favoritesCount: Math.max(0, (old.favoritesCount ?? 0) - 1),
-          };
-        }
-        return old;
+        return {
+          ...old,
+          favoritesCount: Math.max(0, (old.favoritesCount ?? 0) - 1),
+        };
       });
 
-      if (items.length === 1 && page > 1) {
+      if (activeTab === tab && items.length === 1 && page > 1) {
         setPage(prev => prev - 1);
-      } else {
-        queryClient.invalidateQueries({
-          queryKey: ['user-tab', profileId, activeTab],
-        });
+      }
+      void queryClient.invalidateQueries({
+        queryKey: ['user-tab', profileId, isOwnProfile, tab],
+      });
+      if (tab === 'favorites') {
+        await syncFavoriteRecipeIds(queryClient, profileId, recipeId, false);
       }
     },
   });
@@ -277,7 +279,11 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
               isLoading={isTabLoading}
               currentUserId={currentUser?.id}
               followingIds={followingIds}
-              onDeleteRecipe={recipeId => deleteItemMutation.mutate(recipeId)}
+              onDeleteRecipe={recipeId => {
+                if (activeTab === 'recipes' || activeTab === 'favorites') {
+                  deleteItemMutation.mutate({ recipeId, tab: activeTab });
+                }
+              }}
               onToggleUserFollow={debouncedCardFollow}
             />
             {totalPages > 1 && (
