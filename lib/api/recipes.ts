@@ -47,3 +47,31 @@ export async function getRecipesByCategory({
 }: RecipesQueryParams): Promise<RecipeCardsPage> {
   return getRecipes({ category, page, limit });
 }
+
+export interface CreateRecipeData {
+  thumb: File;
+  title: string;
+  description: string;
+  category: string;
+  area: string;
+  time: number;
+  instructions: string;
+  ingredients: { id: string; measure: string }[];
+}
+
+export async function createRecipe(
+  recipe: CreateRecipeData
+): Promise<{ id: string }> {
+  const formData = new FormData();
+  formData.append('thumb', recipe.thumb);
+  formData.append('title', recipe.title);
+  formData.append('description', recipe.description);
+  formData.append('category', recipe.category);
+  formData.append('area', recipe.area);
+  formData.append('time', String(recipe.time));
+  formData.append('instructions', recipe.instructions);
+  formData.append('ingredients', JSON.stringify(recipe.ingredients));
+
+  const { data } = await api.post<{ id: string }>('/recipes', formData);
+  return data;
+}
