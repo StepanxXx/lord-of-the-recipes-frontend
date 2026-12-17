@@ -74,6 +74,11 @@
   color: #050505;
 }
 
+.link:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .link svg {
   stroke: var(--white);
   fill: none;

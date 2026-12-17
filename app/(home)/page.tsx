@@ -1,17 +1,9 @@
-import { cache } from 'react';
-import { getCategories } from '@/lib/api/categories';
-import { getApiErrorMessage } from '@/lib/api/errors';
 import CategoryList from '@/components/CategoryList/CategoryList';
+import { getCachedCategories } from '@/lib/api/serverCache';
 
-const getCashedCategories = cache(async () => {
-  try {
-    return await getCategories();
-  } catch (error) {
-    console.log(getApiErrorMessage(error));
-  }
-});
+export const revalidate = 3600;
 
 export default async function Home() {
-  const categories = await getCashedCategories();
-  return <CategoryList categories={categories || []} />;
+  const categories = await getCachedCategories();
+  return <CategoryList categories={categories} />;
 }

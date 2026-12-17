@@ -12,7 +12,11 @@ export default function Hero() {
             Amazing recipes for beginners in the world of cooking, enveloping
             you in the aromas and tastes of various cuisines.
           </p>
-          <Link href="/" className={css.linkBtn} aria-label="Add recipe">
+          <Link
+            href="/recipe/add"
+            className={css.linkBtn}
+            aria-label="Add recipe"
+          >
             Add&nbsp;recipe
           </Link>
           <div className={css.heroImgs}>

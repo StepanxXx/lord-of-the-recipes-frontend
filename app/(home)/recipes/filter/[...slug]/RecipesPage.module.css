@@ -1,0 +1,119 @@
+.section {
+  margin-bottom: 64px;
+}
+
+@media only screen and (min-width: 768px) {
+  .section {
+    margin-bottom: 100px;
+  }
+}
+
+@media only screen and (min-width: 1440px) {
+  .section {
+    margin-bottom: 120px;
+  }
+}
+
+.section h2 {
+  margin-bottom: 16px;
+}
+
+@media only screen and (min-width: 768px) {
+  .section h2 {
+    margin-bottom: 20px;
+  }
+}
+
+.section h2 + p {
+  margin-bottom: 32px;
+  max-width: 540px;
+}
+
+@media only screen and (min-width: 768px) {
+  .section h2 + p {
+    margin-bottom: 40px;
+  }
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+@media only screen and (min-width: 768px) {
+  .wrapper {
+    gap: 40px;
+  }
+}
+
+@media only screen and (min-width: 1440px) {
+  .wrapper {
+    flex-direction: row;
+    gap: 40px;
+  }
+  .sidebar {
+    width: 330px;
+  }
+}
+
+.recipesCards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+@media only screen and (min-width: 768px) {
+  .recipesCards {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 20px;
+  }
+}
+
+@media only screen and (min-width: 1440px) {
+  .recipesCards {
+    width: 910px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px 20px;
+  }
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.33333;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--black);
+
+  transition: transform var(--transition-time);
+  margin-bottom: 16px;
+}
+
+@media only screen and (min-width: 768px) {
+  .backBtn {
+    font-size: 14px;
+    line-height: 1.28571;
+    margin-bottom: 20px;
+  }
+}
+
+.backBtn svg {
+  fill: transparent;
+  stroke: var(--black);
+}
+
+.allCategoriesItem button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.backBtn:hover,
+.backBtn:focus,
+.backBtn:active {
+  transform: scale(1.01);
+}
