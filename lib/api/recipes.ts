@@ -23,6 +23,16 @@ export interface RecipeCard {
   owner: RecipeOwner;
 }
 
+export interface RecipeDetails extends RecipeCard {
+  category: { id: string; name: string } | null;
+  time: number | null;
+  instructions: string | null;
+  ingredients: {
+    measure: string | null;
+    ingredient: { id: string; name: string | null; img: string | null };
+  }[];
+}
+
 export interface RecipeCardsPage {
   data: RecipeCard[];
   pagination: {
@@ -46,6 +56,19 @@ export async function getRecipesByCategory({
   limit = 12,
 }: RecipesQueryParams): Promise<RecipeCardsPage> {
   return getRecipes({ category, page, limit });
+}
+
+export async function getRecipe(id: string, signal: AbortSignal) {
+  const { data } = await api.get<RecipeDetails>(
+    `/recipes/${encodeURIComponent(id)}`,
+    { signal }
+  );
+  return data;
+}
+
+export async function getPopularRecipes(signal: AbortSignal) {
+  const { data } = await api.get<RecipeCard[]>('/recipes/popular', { signal });
+  return data;
 }
 
 export interface CreateRecipeData {
