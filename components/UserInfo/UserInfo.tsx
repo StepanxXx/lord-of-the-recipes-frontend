@@ -3,6 +3,7 @@
 import { useRef, ChangeEvent } from 'react';
 import Image from 'next/image';
 import { UserProfileData } from '@/types/user';
+import Icon from '../Icon/Icon';
 import styles from './UserInfo.module.css';
 
 interface UserInfoProps {
@@ -67,9 +68,7 @@ export default function UserInfo({
                 disabled={isAvatarUploading}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <svg className={styles.plusIcon} width={16} height={16}>
-                  <use href="/sprite.svg#icon-plus" />
-                </svg>
+                <Icon name="plus" size={16} className={styles.plusIcon} />
               </button>
             </>
           )}
@@ -114,7 +113,7 @@ export default function UserInfo({
           className={styles.actionBtn}
           onClick={onFollowToggle}
         >
-          {isFollowing ? 'Following' : 'Follow'}
+          {isFollowing ? 'Unfollow' : 'Follow'}
         </button>
       )}
     </div>

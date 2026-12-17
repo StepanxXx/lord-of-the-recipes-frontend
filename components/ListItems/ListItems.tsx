@@ -1,5 +1,6 @@
 'use client';
 
+import { ThreeDots } from 'react-loader-spinner';
 import { RecipeItem, TabKey, UserCardItem } from '@/types/user';
 import RecipePreview from '../RecipePreview/RecipePreview';
 import UserCard from '../UserCard/UserCard';
@@ -38,7 +39,11 @@ export default function ListItems({
   onToggleUserFollow,
 }: ListItemsProps) {
   if (isLoading) {
-    return <p>Loading...</p>;
+    return (
+      <div className={styles.loader} role="status" aria-label="Loading">
+        <ThreeDots color="#050505" width={50} height={50} />
+      </div>
+    );
   }
 
   if (items.length === 0) {
