@@ -71,7 +71,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
         limit: 12,
       });
     },
-    enabled: Boolean(currentUser?.id),
+    enabled: Boolean(currentUser?.id) && !isInitializing,
   });
 
   const followingIds = useMemo(
@@ -89,7 +89,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
         tab: activeTab,
         page,
       }),
-    enabled: Boolean(profileId) && Boolean(currentUser?.id),
+    enabled: Boolean(profileId) && Boolean(currentUser?.id) && !isInitializing,
     placeholderData: keepPreviousData,
   });
 
@@ -227,7 +227,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
     openModal('logout');
   };
 
-  if (isProfileLoading || !profile) {
+  if (isInitializing || isProfileLoading || !profile) {
     return (
       <section className={styles.section}>
         <div className={styles.container}>
