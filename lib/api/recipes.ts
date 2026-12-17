@@ -44,13 +44,24 @@ export interface RecipeCardsPage {
 }
 
 export const ALL_CATEGORIES_SLUG = 'all-categories';
+export const ALL_AREAS_SLUG = 'all-area';
 
-export function getRecipesQueryKey(
-  category: string,
-  page: number,
-  limit: number
-) {
-  return ['recipes', category, page, limit] as const;
+export interface RecipesQueryKeyParams {
+  category: string;
+  area?: string;
+  ingredient?: string;
+  page: number;
+  limit: number;
+}
+
+export function getRecipesQueryKey({
+  category,
+  area = ALL_AREAS_SLUG,
+  ingredient,
+  page,
+  limit,
+}: RecipesQueryKeyParams) {
+  return ['recipes', { category, area, ingredient, page, limit }] as const;
 }
 
 export async function getRecipes(

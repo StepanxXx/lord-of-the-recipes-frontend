@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
+  ALL_AREAS_SLUG,
   ALL_CATEGORIES_SLUG,
   getRecipes,
   getRecipesByCategory,
@@ -43,10 +44,20 @@ export default function CategoryRecipesButton({
         : await getRecipes({ page, limit });
 
       queryClient.setQueryData(
-        getRecipesQueryKey(categoryKey, page, limit),
+        getRecipesQueryKey({
+          category: categoryKey,
+          area: ALL_AREAS_SLUG,
+          page,
+          limit,
+        }),
         data
       );
-      router.push(path);
+
+      const separator = path.includes('?') ? '&' : '?';
+      const targetPath = path.includes('area=')
+        ? path
+        : `${path}${separator}area=${ALL_AREAS_SLUG}`;
+      router.push(targetPath);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     } finally {
