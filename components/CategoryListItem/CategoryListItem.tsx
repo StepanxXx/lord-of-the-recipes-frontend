@@ -1,14 +1,17 @@
 import Image from 'next/image';
 import css from './CategoryListItem.module.css';
-import Link from 'next/link';
+import CategoryRecipesButton from '../CategoryRecipesButton/CategoryRecipesButton';
+import Icon from '../Icon/Icon';
 
 interface CategoryListItemProps {
+  id?: string;
   name: string;
   image: string;
   path: string;
 }
 
 export default function CategoryListItem({
+  id,
   name,
   image,
   path,
@@ -26,16 +29,14 @@ export default function CategoryListItem({
       />
       <div className={css.titleWrapper}>
         <p className={css.title}>{name}</p>
-        <Link
-          href={path}
+        <CategoryRecipesButton
+          categoryId={id}
+          path={path}
           className={css.link}
-          aria-label={`View ${name} recipes`}
-          aria-hidden="true"
+          ariaLabel={`View ${name} recipes`}
         >
-          <svg width="18" height="18">
-            <use href="/sprite.svg#icon-arrow-up-right"></use>
-          </svg>
-        </Link>
+          <Icon name='arrow-up-right' className={css.icon} size={18}/>
+        </CategoryRecipesButton>
       </div>
     </li>
   );

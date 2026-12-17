@@ -7,9 +7,12 @@ type Props = {
 
 const CategoryDetailsPage = async ({ params }: Props) => {
   const { slug } = await params;
-  const category = slug[0] === 'all' || slug[0] === undefined ? 'all' : slug[0];
+  const category =
+    slug[0] === 'all-categories' || slug[0] === undefined
+      ? 'all-categories'
+      : slug[0];
   const recipes =
-    category == 'all'
+    category == 'all-categories'
       ? await getRecipes()
       : await getRecipesByCategory({ category });
   if (recipes.pagination.total === 0) {
