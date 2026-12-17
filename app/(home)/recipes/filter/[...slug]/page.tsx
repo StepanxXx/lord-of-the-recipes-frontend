@@ -1,5 +1,5 @@
-import { getRecipesByCategory, getRecipes } from '@/lib/api/recipes';
-import { notFound } from 'next/navigation';
+import Recipes from '@/components/Recipes/Recipes';
+import { ALL_CATEGORIES_SLUG } from '@/lib/api/recipes';
 
 type Props = {
   params: Promise<{ slug: string[] }>;
@@ -8,17 +8,11 @@ type Props = {
 const CategoryDetailsPage = async ({ params }: Props) => {
   const { slug } = await params;
   const category =
-    slug[0] === 'all-categories' || slug[0] === undefined
-      ? 'all-categories'
+    slug[0] === ALL_CATEGORIES_SLUG || slug[0] === undefined
+      ? ALL_CATEGORIES_SLUG
       : slug[0];
-  const recipes =
-    category == 'all-categories'
-      ? await getRecipes()
-      : await getRecipesByCategory({ category });
-  if (recipes.pagination.total === 0) {
-    notFound();
-  }
-  return <pre>{JSON.stringify(recipes, null, 2)}</pre>;
+
+  return <Recipes category={category} />;
 };
 
 export default CategoryDetailsPage;

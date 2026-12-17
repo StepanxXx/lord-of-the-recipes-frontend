@@ -2,9 +2,16 @@
 
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { getRecipes, getRecipesByCategory } from '@/lib/api/recipes';
+import {
+  ALL_CATEGORIES_SLUG,
+  getRecipes,
+  getRecipesByCategory,
+  getRecipesQueryKey,
+} from '@/lib/api/recipes';
 import { getApiErrorMessage } from '@/lib/api/errors';
+import { getRecipesLimit } from '@/hooks/useRecipesLimit';
 
 interface CategoryRecipesButtonProps {
   categoryId?: string;
@@ -22,16 +29,23 @@ export default function CategoryRecipesButton({
   children,
 }: CategoryRecipesButtonProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleClick = async () => {
     setIsLoading(true);
     try {
-      if (categoryId) {
-        await getRecipesByCategory({ category: categoryId, limit: 1 });
-      } else {
-        await getRecipes({ limit: 1 });
-      }
+      const page = 1;
+      const limit = getRecipesLimit();
+      const categoryKey = categoryId ?? ALL_CATEGORIES_SLUG;
+      const data = categoryId
+        ? await getRecipesByCategory({ category: categoryId, page, limit })
+        : await getRecipes({ page, limit });
+
+      queryClient.setQueryData(
+        getRecipesQueryKey(categoryKey, page, limit),
+        data
+      );
       router.push(path);
     } catch (error) {
       toast.error(getApiErrorMessage(error));

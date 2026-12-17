@@ -43,6 +43,16 @@ export interface RecipeCardsPage {
   };
 }
 
+export const ALL_CATEGORIES_SLUG = 'all-categories';
+
+export function getRecipesQueryKey(
+  category: string,
+  page: number,
+  limit: number
+) {
+  return ['recipes', category, page, limit] as const;
+}
+
 export async function getRecipes(
   params?: RecipesQueryParams
 ): Promise<RecipeCardsPage> {
