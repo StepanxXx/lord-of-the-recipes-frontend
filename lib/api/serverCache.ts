@@ -1,0 +1,31 @@
+import { unstable_cache } from 'next/cache';
+import { getAreas } from '@/lib/api/areas';
+import { getCategories } from '@/lib/api/categories';
+import { getIngredients } from '@/lib/api/ingredients';
+
+const STATIC_LIST_REVALIDATE_SECONDS = 3600;
+
+const fetchCachedCategories = unstable_cache(
+  () => getCategories(),
+  ['categories'],
+  { revalidate: STATIC_LIST_REVALIDATE_SECONDS }
+);
+
+const fetchCachedAreas = unstable_cache(() => getAreas(), ['areas'], {
+  revalidate: STATIC_LIST_REVALIDATE_SECONDS,
+});
+
+const fetchCachedIngredients = unstable_cache(
+  () => getIngredients(),
+  ['ingredients'],
+  { revalidate: STATIC_LIST_REVALIDATE_SECONDS }
+);
+
+// Catch outside unstable_cache so failed requests do not cache an empty array
+export const getCachedCategories = () =>
+  fetchCachedCategories().catch(() => []);
+
+export const getCachedAreas = () => fetchCachedAreas().catch(() => []);
+
+export const getCachedIngredients = () =>
+  fetchCachedIngredients().catch(() => []);

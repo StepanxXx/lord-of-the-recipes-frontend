@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import {
-  ALL_AREAS_SLUG,
   ALL_CATEGORIES_SLUG,
   getRecipes,
   getRecipesQueryKey,
@@ -21,20 +20,20 @@ interface UseRecipesParams {
 
 export function useRecipes({
   category,
-  area = ALL_AREAS_SLUG,
+  area,
   ingredient,
   page = 1,
 }: UseRecipesParams) {
   const limit = useRecipesLimit();
   const resolvedLimit = limit ?? RECIPES_LIMIT_DESKTOP;
-  const normalizedArea = area && area !== ALL_AREAS_SLUG ? area : undefined;
-  const areaKey = normalizedArea ?? ALL_AREAS_SLUG;
+  const normalizedArea = area || undefined;
+  const normalizedIngredient = ingredient || undefined;
 
   const query = useQuery({
     queryKey: getRecipesQueryKey({
       category,
-      area: areaKey,
-      ingredient,
+      area: normalizedArea,
+      ingredient: normalizedIngredient,
       page,
       limit: resolvedLimit,
     }),
@@ -42,7 +41,7 @@ export function useRecipes({
       getRecipes({
         category: category === ALL_CATEGORIES_SLUG ? undefined : category,
         area: normalizedArea,
-        ingredient,
+        ingredient: normalizedIngredient,
         page,
         limit: resolvedLimit,
       }),

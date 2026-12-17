@@ -5,11 +5,16 @@ import { useRecipes } from '@/hooks/useRecipes';
 
 interface RecipesProps {
   category: string;
-  area: string;
+  ingredient?: string;
+  area?: string;
 }
 
-export default function Recipes({ category, area }: RecipesProps) {
-  const { data, isLoading, isError, error } = useRecipes({ category, area });
+export default function Recipes({ category, ingredient, area }: RecipesProps) {
+  const { data, isLoading, isError, error } = useRecipes({
+    category,
+    ingredient,
+    area,
+  });
 
   if (isLoading) {
     return <div>Loading...</div>;
