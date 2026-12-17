@@ -2,8 +2,8 @@ import Link from 'next/link';
 import Icon from '@/components/Icon/Icon';
 import type { RecipeCard } from '@/lib/api/recipes';
 import styles from './PopularRecipes.module.css';
-import RecipeAuthor from './RecipeAuthor';
-import RecipeImage from './RecipeImage';
+import RecipeAuthor from '@/components/RecipeAuthor/RecipeAuthor';
+import RecipeImage from '@/components/RecipeImage/RecipeImage';
 
 interface PopularRecipesProps {
   recipes: RecipeCard[] | undefined;
@@ -32,9 +32,8 @@ export default function PopularRecipes({
                   <RecipeImage
                     src={thumb ?? undefined}
                     alt=""
-                    width={350}
-                    height={350}
-                    loading="lazy"
+                    sizes="(max-width: 767px) calc(min(100vw, 375px) - 32px), (max-width: 1439px) 342px, 305px"
+                    fallback="/no-image.webp"
                   />
                 </div>
                 <div className={styles.details}>
