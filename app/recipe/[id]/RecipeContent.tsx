@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import PathInfo from '@/components/PathInfo/PathInfo';
+import { useRecipeFavorites } from '@/hooks/useRecipeFavorites';
 import { getPopularRecipes, getRecipe } from '@/lib/api/recipes';
 import PopularRecipes from './PopularRecipes';
 import RecipeInfo from './RecipeInfo';
@@ -23,6 +24,7 @@ export default function RecipeContent({ id }: { id: string }) {
     queryKey: ['recipes', 'popular'],
     queryFn: ({ signal }) => getPopularRecipes(signal),
   });
+  const favorites = useRecipeFavorites();
 
   if (detail.isPending) {
     return (
@@ -47,11 +49,12 @@ export default function RecipeContent({ id }: { id: string }) {
     <article className={`container ${styles.page}`}>
       <PathInfo current={recipe.title} />
 
-      <RecipeInfo recipe={recipe} />
+      <RecipeInfo recipe={recipe} favorites={favorites} />
 
       <PopularRecipes
         recipes={popular.data}
         hasError={popular.isError && !popular.data}
+        favorites={favorites}
       />
     </article>
   );

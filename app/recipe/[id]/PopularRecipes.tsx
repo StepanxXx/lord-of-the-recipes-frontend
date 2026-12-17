@@ -1,18 +1,18 @@
-import Link from 'next/link';
-import Icon from '@/components/Icon/Icon';
-import type { RecipeCard } from '@/lib/api/recipes';
+import RecipeCard from '@/components/RecipeCard/RecipeCard';
+import type { RecipeCard as RecipeCardData } from '@/lib/api/recipes';
 import styles from './PopularRecipes.module.css';
-import RecipeAuthor from '@/components/RecipeAuthor/RecipeAuthor';
-import RecipeImage from '@/components/RecipeImage/RecipeImage';
+import type { RecipeFavorites } from '@/hooks/useRecipeFavorites';
 
 interface PopularRecipesProps {
-  recipes: RecipeCard[] | undefined;
+  recipes: RecipeCardData[] | undefined;
   hasError: boolean;
+  favorites: RecipeFavorites;
 }
 
 export default function PopularRecipes({
   recipes,
   hasError,
+  favorites,
 }: PopularRecipesProps) {
   return (
     <section
@@ -25,36 +25,11 @@ export default function PopularRecipes({
       {recipes?.length === 0 && <p>No popular recipes yet.</p>}
       {recipes && recipes.length > 0 && (
         <ul className={styles.cards} role="list">
-          {recipes.map(({ id, title, description, thumb, owner }) => {
-            return (
-              <li key={id} className={styles.card}>
-                <div className={styles.photo}>
-                  <RecipeImage
-                    src={thumb ?? undefined}
-                    alt=""
-                    sizes="(max-width: 767px) calc(min(100vw, 375px) - 32px), (max-width: 1439px) 342px, 305px"
-                    fallback="/no-image.webp"
-                  />
-                </div>
-                <div className={styles.details}>
-                  <div className={styles.text}>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                  </div>
-                  <div className={styles.footer}>
-                    <RecipeAuthor author={owner} />
-                    <Link
-                      className={styles.recipeLink}
-                      href={`/recipe/${encodeURIComponent(id)}`}
-                      aria-label={`Open ${title}`}
-                    >
-                      <Icon name="arrow-up-right" size={18} />
-                    </Link>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+          {recipes.map(recipe => (
+            <li key={recipe.id}>
+              <RecipeCard recipe={recipe} favorites={favorites} />
+            </li>
+          ))}
         </ul>
       )}
     </section>

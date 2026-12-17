@@ -1,11 +1,20 @@
+import Button from '@/components/Button/Button';
 import styles from './RecipeInfo.module.css';
 
 interface RecipePreparationProps {
   instructions: string | null;
+  isFavorite: boolean;
+  isFavoriteDisabled: boolean;
+  hasFavoriteError: boolean;
+  onToggleFavorite: () => void;
 }
 
 export default function RecipePreparation({
   instructions,
+  isFavorite,
+  isFavoriteDisabled,
+  hasFavoriteError,
+  onToggleFavorite,
 }: RecipePreparationProps) {
   const paragraphs =
     instructions
@@ -27,6 +36,16 @@ export default function RecipePreparation({
           paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)
         )}
       </div>
+      <Button
+        variant="outline"
+        className={styles.favoriteButton}
+        aria-pressed={isFavorite}
+        disabled={isFavoriteDisabled}
+        onClick={onToggleFavorite}
+      >
+        {isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+      </Button>
+      {hasFavoriteError && <p role="status">Could not load your favorites.</p>}
     </section>
   );
 }
