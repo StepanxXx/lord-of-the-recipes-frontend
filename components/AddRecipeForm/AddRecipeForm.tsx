@@ -8,6 +8,7 @@ import { getCategories } from '@/lib/api/categories';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { getIngredients } from '@/lib/api/ingredients';
 import { createRecipe } from '@/lib/api/recipes';
+import type { AddRecipeFormValues } from '@/types/recipe';
 import { useEffect, useId, useState, useTransition } from 'react';
 import { ErrorMessage, Field, Form, Formik, useFormikContext } from 'formik';
 import * as Yup from 'yup';
@@ -15,6 +16,9 @@ import Image from 'next/image';
 import CustomSelect, {
   type CustomSelectOption,
 } from '@/components/CustomSelect/CustomSelect';
+import { useAuthStore } from '@/store/authStore';
+import { useRecipeDraftStore } from '@/store/recipeDraftStore';
+
 import css from './AddRecipeForm.module.css';
 
 const toOptions = (
@@ -25,21 +29,6 @@ const toOptions = (
 const timeOptions: CustomSelectOption[] = [
   10, 20, 30, 40, 50, 60, 70, 80, 90,
 ].map(minutes => ({ value: String(minutes), label: `${minutes} min` }));
-
-interface AddedIngredient {
-  id: string;
-  measure: string;
-}
-interface AddRecipeFormValues {
-  thumb: File | null;
-  title: string;
-  description: string;
-  category: string;
-  area: string;
-  time: number;
-  instructions: string;
-  ingredients: AddedIngredient[];
-}
 
 const hasLetterOrDigit = /[\p{L}\p{N}]/u;
 
@@ -91,6 +80,9 @@ const initialValues: AddRecipeFormValues = {
   ingredients: [],
 };
 
+const isFormEmpty = (values: AddRecipeFormValues) =>
+  JSON.stringify(values) === JSON.stringify(initialValues);
+
 function FieldError({ name }: { name: keyof AddRecipeFormValues }) {
   const { submitCount } = useFormikContext();
   if (submitCount === 0) return null;
@@ -112,13 +104,60 @@ function ScrollToError() {
   return null;
 }
 
+interface SaveDraftProps {
+  ingredientId: string;
+  measure: string;
+}
+
+function SaveDraft({ ingredientId, measure }: SaveDraftProps) {
+  const { values } = useFormikContext<AddRecipeFormValues>();
+  const userId = useAuthStore(state => state.user?.id);
+  const saveRecipeDraft = useRecipeDraftStore(state => state.saveRecipeDraft);
+  const removeRecipeDraft = useRecipeDraftStore(
+    state => state.removeRecipeDraft
+  );
+
+  useEffect(() => {
+    if (!userId) return;
+
+    if (isFormEmpty(values) && ingredientId === '' && measure === '') {
+      removeRecipeDraft(userId);
+      return;
+    }
+
+    saveRecipeDraft(userId, {
+      values: { ...values, thumb: null },
+      ingredientId,
+      measure,
+    });
+  }, [
+    userId,
+    values,
+    ingredientId,
+    measure,
+    saveRecipeDraft,
+    removeRecipeDraft,
+  ]);
+
+  return null;
+}
+
 export default function AddRecipeForm() {
   const fieldId = useId();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isRedirecting, startRedirect] = useTransition();
-  const [ingredientId, setIngredientId] = useState('');
-  const [measure, setMeasure] = useState('');
+  const userId = useAuthStore(state => state.user?.id);
+  const removeRecipeDraft = useRecipeDraftStore(
+    state => state.removeRecipeDraft
+  );
+  const [savedDraft] = useState(() =>
+    userId ? useRecipeDraftStore.getState().drafts[userId] : undefined
+  );
+  const [ingredientId, setIngredientId] = useState(
+    savedDraft?.ingredientId ?? ''
+  );
+  const [measure, setMeasure] = useState(savedDraft?.measure ?? '');
   const [preview, setPreview] = useState('');
   const [photoError, setPhotoError] = useState('');
   const [showDraftError, setShowDraftError] = useState(false);
@@ -172,6 +211,7 @@ export default function AddRecipeForm() {
 
     try {
       const { id } = await createRecipe(Schema.cast(values));
+      if (userId) removeRecipeDraft(userId);
       queryClient.invalidateQueries({ queryKey: ['user-profile'] });
       queryClient.invalidateQueries({ queryKey: ['user-tab'] });
       toast.success('Recipe published');
@@ -184,7 +224,7 @@ export default function AddRecipeForm() {
   return (
     <section>
       <Formik
-        initialValues={initialValues}
+        initialValues={savedDraft?.values ?? initialValues}
         onSubmit={handleSubmit}
         validationSchema={Schema}
       >
@@ -193,7 +233,6 @@ export default function AddRecipeForm() {
           touched,
           errors,
           submitCount,
-          dirty,
           setFieldValue,
           setFieldTouched,
           isSubmitting,
@@ -201,6 +240,7 @@ export default function AddRecipeForm() {
         }) => (
           <Form className={css.form}>
             <ScrollToError />
+            <SaveDraft ingredientId={ingredientId} measure={measure} />
             <div className={css.photoField}>
               <div className={`${css.photo} ${preview ? css.photoFilled : ''}`}>
                 {preview ? (
@@ -357,7 +397,9 @@ export default function AddRecipeForm() {
                       </button>
                       <CustomSelect
                         className={
-                          touched.time ? css.timeValue : css.timeDefault
+                          touched.time || values.time !== initialValues.time
+                            ? css.timeValue
+                            : css.timeDefault
                         }
                         id={`${fieldId}-time`}
                         plain
@@ -414,6 +456,7 @@ export default function AddRecipeForm() {
                       id={`${fieldId}-ingredient`}
                       value={ingredientId}
                       onChange={setIngredientId}
+                      searchPlaceholder="Search ingredient"
                       isInvalid={Boolean(submitCount && errors.ingredients)}
                       options={toOptions(
                         ingredients.data?.filter(
@@ -562,12 +605,16 @@ export default function AddRecipeForm() {
                 <div className={css.actions}>
                   <button
                     className={
-                      dirty || hasDraft ? css.trashBtnActive : css.trashBtn
+                      !isFormEmpty(values) || hasDraft
+                        ? css.trashBtnActive
+                        : css.trashBtn
                     }
                     type="button"
                     aria-label="Clear the form"
                     onClick={() => {
-                      resetForm();
+                      resetForm({
+                        values: initialValues,
+                      });
                       clearDraft();
                       setPreview('');
                       setPhotoError('');
