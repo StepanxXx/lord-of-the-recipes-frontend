@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import css from './Hero.module.css';
-import Link from 'next/link';
+import AddRecipeButton from './AddRecipeButton';
 
 export default function Hero() {
   return (
@@ -12,13 +12,7 @@ export default function Hero() {
             Amazing recipes for beginners in the world of cooking, enveloping
             you in the aromas and tastes of various cuisines.
           </p>
-          <Link
-            href="/recipe/add"
-            className={css.linkBtn}
-            aria-label="Add recipe"
-          >
-            Add&nbsp;recipe
-          </Link>
+          <AddRecipeButton />
           <div className={css.heroImgs}>
             <div className={css.heroSmallImgWrapper}>
               <Image
