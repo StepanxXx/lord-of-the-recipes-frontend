@@ -28,14 +28,14 @@ const fetchCachedTestimonials = unstable_cache(
   { revalidate: STATIC_LIST_REVALIDATE_SECONDS }
 );
 
-// Catch outside unstable_cache so failed requests do not cache an empty array
+// Catch outside unstable_cache so failed requests do not cache fallback values.
 export const getCachedCategories = () =>
   fetchCachedCategories().catch(() => []);
 
-export const getCachedAreas = () => fetchCachedAreas().catch(() => []);
+export const getCachedAreas = () => fetchCachedAreas().catch(() => undefined);
 
 export const getCachedIngredients = () =>
-  fetchCachedIngredients().catch(() => []);
+  fetchCachedIngredients().catch(() => undefined);
 
 export const getCachedTestimonials = () =>
   fetchCachedTestimonials().catch(() => []);

@@ -18,6 +18,7 @@ import CustomSelect, {
 } from '@/components/CustomSelect/CustomSelect';
 import { useAuthStore } from '@/store/authStore';
 import { useRecipeDraftStore } from '@/store/recipeDraftStore';
+import { useRecipeFiltersStore } from '@/store/recipeFiltersStore';
 
 import css from './AddRecipeForm.module.css';
 
@@ -161,6 +162,8 @@ export default function AddRecipeForm() {
   const [preview, setPreview] = useState('');
   const [photoError, setPhotoError] = useState('');
   const [showDraftError, setShowDraftError] = useState(false);
+  const cachedAreas = useRecipeFiltersStore(state => state.areas);
+  const cachedIngredients = useRecipeFiltersStore(state => state.ingredients);
 
   const categories = useQuery({
     queryKey: ['categories'],
@@ -170,17 +173,36 @@ export default function AddRecipeForm() {
 
   const areas = useQuery({
     queryKey: ['areas'],
-    queryFn: getAreas,
+    queryFn: async () => {
+      const data = await getAreas();
+      useRecipeFiltersStore.getState().cacheAreas(data);
+      return data;
+    },
+    initialData: cachedAreas,
+    enabled: cachedAreas === undefined,
     staleTime: Infinity,
   });
 
   const ingredients = useQuery({
     queryKey: ['ingredients'],
-    queryFn: getIngredients,
+    queryFn: async () => {
+      const data = await getIngredients();
+      useRecipeFiltersStore.getState().cacheIngredients(data);
+      return data;
+    },
+    initialData: cachedIngredients,
+    enabled: cachedIngredients === undefined,
     staleTime: Infinity,
   });
 
-  const lists = [categories, areas, ingredients];
+  const availableAreas = cachedAreas ?? areas.data;
+  const availableIngredients = cachedIngredients ?? ingredients.data;
+
+  const lists = [
+    categories,
+    ...(availableAreas === undefined ? [areas] : []),
+    ...(availableIngredients === undefined ? [ingredients] : []),
+  ];
   const listErrors = lists.some(list => list.isError);
 
   const retryFetch = () => {
@@ -439,8 +461,10 @@ export default function AddRecipeForm() {
                       value={values.area}
                       onChange={value => setFieldValue('area', value)}
                       isInvalid={Boolean(submitCount && errors.area)}
-                      options={toOptions(areas.data)}
-                      placeholder={areas.isPending ? 'Loading…' : 'Area'}
+                      options={toOptions(availableAreas)}
+                      placeholder={
+                        !availableAreas && areas.isPending ? 'Loading…' : 'Area'
+                      }
                     />
                     <FieldError name="area" />
                   </div>
@@ -459,13 +483,13 @@ export default function AddRecipeForm() {
                       searchPlaceholder="Search ingredient"
                       isInvalid={Boolean(submitCount && errors.ingredients)}
                       options={toOptions(
-                        ingredients.data?.filter(
+                        availableIngredients?.filter(
                           ({ id }) =>
                             !values.ingredients.some(added => added.id === id)
                         )
                       )}
                       placeholder={
-                        ingredients.isPending
+                        !availableIngredients && ingredients.isPending
                           ? 'Loading…'
                           : 'Add the ingredient'
                       }
@@ -528,7 +552,7 @@ export default function AddRecipeForm() {
                   {values.ingredients.length > 0 && (
                     <ul className={css.ingredientList}>
                       {values.ingredients.map(added => {
-                        const ingredient = ingredients.data?.find(
+                        const ingredient = availableIngredients?.find(
                           ({ id }) => id === added.id
                         );
                         const name = ingredient?.name ?? 'No name';

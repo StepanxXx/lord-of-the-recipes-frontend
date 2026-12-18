@@ -1,18 +1,20 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import CustomSelect, {
   type CustomSelectOption,
 } from '@/components/CustomSelect/CustomSelect';
 import type { Ingredient, RecipeArea } from '@/types/recipe';
+import { useRecipeFiltersStore } from '@/store/recipeFiltersStore';
 import css from './RecipeFilters.module.css';
 
 interface RecipeFiltersProps {
   category: string;
   ingredient?: string;
   area?: string;
-  ingredients: Ingredient[];
-  areas: RecipeArea[];
+  ingredients?: Ingredient[];
+  areas?: RecipeArea[];
 }
 
 export default function RecipeFilters({
@@ -23,15 +25,32 @@ export default function RecipeFilters({
   areas,
 }: RecipeFiltersProps) {
   const router = useRouter();
+  const cachedIngredients = useRecipeFiltersStore(state => state.ingredients);
+  const cachedAreas = useRecipeFiltersStore(state => state.areas);
+  const cacheIngredients = useRecipeFiltersStore(
+    state => state.cacheIngredients
+  );
+  const cacheAreas = useRecipeFiltersStore(state => state.cacheAreas);
 
-  const ingredientOptions: CustomSelectOption[] = ingredients
+  useEffect(() => {
+    if (ingredients !== undefined) cacheIngredients(ingredients);
+    if (areas !== undefined) cacheAreas(areas);
+  }, [ingredients, areas, cacheIngredients, cacheAreas]);
+
+  const ingredientOptions: CustomSelectOption[] = (
+    ingredients ??
+    cachedIngredients ??
+    []
+  )
     .filter((item): item is Ingredient & { name: string } => Boolean(item.name))
     .map(({ id, name }) => ({ value: id, label: name }));
 
-  const areaOptions: CustomSelectOption[] = areas.map(({ id, name }) => ({
-    value: id,
-    label: name,
-  }));
+  const areaOptions: CustomSelectOption[] = (areas ?? cachedAreas ?? []).map(
+    ({ id, name }) => ({
+      value: id,
+      label: name,
+    })
+  );
 
   const updateFilters = (nextIngredient?: string, nextArea?: string) => {
     const params = new URLSearchParams();
