@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
 import { useDebouncedCallback } from 'use-debounce';
+import toast from 'react-hot-toast';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { syncFavoriteRecipeIds } from '@/hooks/useRecipeFavorites';
 import { useAuthStore } from '@/store/authStore';
@@ -105,6 +106,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   const avatarMutation = useMutation({
     mutationFn: (file: File) => updateUserAvatar(file),
     onSuccess: newAvatarUrl => {
+      toast.success('Photo updated');
       updateAvatar(newAvatarUrl);
       queryClient.setQueryData<UserProfileData>(profileQueryKey, old =>
         old ? { ...old, avatar: newAvatarUrl } : old
@@ -124,6 +126,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
         ? deleteOwnRecipe(recipeId)
         : removeFavoriteRecipe(recipeId),
     onSuccess: async (_, { recipeId, tab }) => {
+      if (tab === 'recipes') toast.success('Recipe deleted');
       queryClient.setQueryData<UserProfileData>(profileQueryKey, old => {
         if (!old) return old;
         if (tab === 'recipes') {

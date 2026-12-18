@@ -5,10 +5,11 @@ import { Toaster } from 'react-hot-toast';
 export default function ToastProvider() {
   return (
     <Toaster
-      position="bottom-center"
+      position="top-right"
       reverseOrder={false}
+      containerStyle={{ top: 96 }}
       toastOptions={{
-        duration: 12000,
+        duration: 4000,
       }}
     />
   );

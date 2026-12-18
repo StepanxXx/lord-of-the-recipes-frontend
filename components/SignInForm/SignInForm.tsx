@@ -38,7 +38,8 @@ export default function SignInForm() {
         // Validate on submit only, as required by the spec
         validateOnChange={false}
         validateOnBlur={false}
-        onSubmit={async (values, { setSubmitting }) => {
+        onSubmit={async (values, { setStatus, setSubmitting }) => {
+          setStatus(undefined);
           try {
             await login({
               email: values.email.trim().toLowerCase(),
@@ -46,13 +47,13 @@ export default function SignInForm() {
             });
             toast.success('Welcome back');
           } catch (error) {
-            toast.error(getApiErrorMessage(error));
+            setStatus(getApiErrorMessage(error));
           } finally {
             setSubmitting(false);
           }
         }}
       >
-        {({ values, isSubmitting }) => (
+        {({ values, status, isSubmitting }) => (
           <Form className={css.form} noValidate>
             <div className={css.fields}>
               <FormField
@@ -67,6 +68,11 @@ export default function SignInForm() {
                 type="password"
                 autoComplete="current-password"
               />
+              {status && (
+                <p className={css.error} role="alert">
+                  {status}
+                </p>
+              )}
             </div>
             <Button
               type="submit"
