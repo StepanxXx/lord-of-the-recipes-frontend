@@ -16,7 +16,7 @@ interface UserInfoProps {
   onFollowToggle: () => void;
 }
 
-const DEFAULT_AVATAR = '/no-image.webp';
+const DEFAULT_AVATAR = '/default-avatar.svg';
 
 export default function UserInfo({
   user,
