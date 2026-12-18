@@ -45,7 +45,8 @@ export default function SignUpForm() {
         // Validate on submit only, as required by the spec
         validateOnChange={false}
         validateOnBlur={false}
-        onSubmit={async (values, { setSubmitting }) => {
+        onSubmit={async (values, { setStatus, setSubmitting }) => {
+          setStatus(undefined);
           try {
             // Send only strict fields expected by the backend registerSchema
             await register({
@@ -55,13 +56,13 @@ export default function SignUpForm() {
             });
             toast.success('Account created successfully');
           } catch (error) {
-            toast.error(getApiErrorMessage(error));
+            setStatus(getApiErrorMessage(error));
           } finally {
             setSubmitting(false);
           }
         }}
       >
-        {({ values, isSubmitting }) => (
+        {({ values, status, isValid, isSubmitting }) => (
           <Form className={css.form} noValidate>
             <div className={css.fields}>
               <FormField name="name" label="Name*" autoComplete="name" />
@@ -77,6 +78,11 @@ export default function SignUpForm() {
                 type="password"
                 autoComplete="new-password"
               />
+              {status && isValid && (
+                <p className={css.error} role="alert">
+                  {status}
+                </p>
+              )}
             </div>
             <Button
               type="submit"

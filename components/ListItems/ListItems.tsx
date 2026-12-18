@@ -1,7 +1,7 @@
 'use client';
 
-import { ThreeDots } from 'react-loader-spinner';
 import { RecipeItem, TabKey, UserCardItem } from '@/types/user';
+import Loader from '../Loader/Loader';
 import RecipePreview from '../RecipePreview/RecipePreview';
 import UserCard from '../UserCard/UserCard';
 import styles from './ListItems.module.css';
@@ -11,9 +11,10 @@ interface ListItemsProps {
   isOwnProfile: boolean;
   items: (RecipeItem | UserCardItem)[];
   isLoading: boolean;
+  hasError: boolean;
   currentUserId?: string;
   followingIds: Set<string>;
-  onDeleteRecipe: (recipeId: string) => void;
+  onDeleteRecipe: (recipe: RecipeItem) => void;
   onToggleUserFollow: (userId: string, currentlyFollowing: boolean) => void;
 }
 
@@ -33,16 +34,21 @@ export default function ListItems({
   isOwnProfile,
   items,
   isLoading,
+  hasError,
   currentUserId,
   followingIds,
   onDeleteRecipe,
   onToggleUserFollow,
 }: ListItemsProps) {
   if (isLoading) {
+    return <Loader />;
+  }
+
+  if (hasError) {
     return (
-      <div className={styles.loader} role="status" aria-label="Loading">
-        <ThreeDots color="#050505" width={50} height={50} />
-      </div>
+      <p className={styles.emptyText} role="status">
+        Could not load the list. Please try again later.
+      </p>
     );
   }
 

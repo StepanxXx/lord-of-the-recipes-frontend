@@ -55,6 +55,10 @@
   .sidebar {
     width: 330px;
   }
+  .recipes {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .recipesCards {

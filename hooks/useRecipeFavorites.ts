@@ -6,8 +6,6 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import toast from 'react-hot-toast';
-import { getApiErrorMessage } from '@/lib/api/errors';
 import { addFavoriteRecipe, getFavoriteRecipeIds } from '@/lib/api/recipes';
 import { removeFavoriteRecipe } from '@/lib/api/user';
 import { useAuthStore } from '@/store/authStore';
@@ -76,7 +74,6 @@ export function useRecipeFavorites() {
         queryKey: ['user-tab', userId, true, 'favorites'],
       });
     },
-    onError: error => toast.error(getApiErrorMessage(error)),
   });
 
   function toggle(id: string) {

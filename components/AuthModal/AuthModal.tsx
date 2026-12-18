@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import Icon from '@/components/Icon/Icon';
+import { raiseToastLayer } from '@/lib/toastLayer';
 import css from './AuthModal.module.css';
 
 type AuthModalProps = {
@@ -26,6 +27,7 @@ export default function AuthModal({
 
     const previousOverflow = document.body.style.overflow;
     dialog.showModal();
+    raiseToastLayer();
     document.body.style.overflow = 'hidden';
 
     return () => {

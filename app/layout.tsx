@@ -29,9 +29,7 @@ export const metadata: Metadata = {
   },
   description: 'Discover, create, and share delicious recipes with Foodies.',
   openGraph: {
-    title: 'Foodies',
-    description: 'Discover, create, and share delicious recipes with Foodies.',
-    url: baseUrl,
+    url: './',
     siteName: 'Foodies',
     images: [
       {
@@ -45,9 +43,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Foodies',
-    description: 'Discover, create, and share delicious recipes with Foodies.',
-    images: ['/opengraph-image'],
   },
 };
 

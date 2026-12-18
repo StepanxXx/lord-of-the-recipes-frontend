@@ -58,7 +58,7 @@
   --ingredient-box: clamp(60px, 20vw, 75px);
   --ingredient-image: calc(var(--ingredient-box) - 20px);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 152px));
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
   gap: 16px;
 }
 
@@ -102,6 +102,7 @@
   display: grid;
   gap: 2px;
   min-width: 0;
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 
@@ -131,7 +132,7 @@
   .ingredients {
     --ingredient-box: 90px;
     --ingredient-image: 60px;
-    grid-template-columns: repeat(3, minmax(0, 178px));
+    grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
     gap: 20px;
   }
 

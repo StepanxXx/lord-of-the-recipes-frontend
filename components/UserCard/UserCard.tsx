@@ -13,7 +13,7 @@ interface UserCardProps {
   onToggleFollow: (userId: string, currentlyFollowing: boolean) => void;
 }
 
-const DEFAULT_AVATAR = '/no-image.webp';
+const DEFAULT_AVATAR = '/default-avatar.svg';
 const DEFAULT_RECIPE_IMG = '/no-image.webp';
 
 export default function UserCard({
