@@ -1,0 +1,13 @@
+.subtitle {
+  font-weight: 500;
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  letter-spacing: -0.02em;
+  color: var(--main-color);
+}
+
+@media (min-width: 768px) {
+  .subtitle {
+    max-width: 443px;
+  }
+}

@@ -1,0 +1,26 @@
+.page {
+  display: grid;
+  --recipe-gap: 32px;
+  --recipe-heading-size: 18px;
+  --recipe-heading-line: 1.33;
+  --recipe-placeholder: #e8e8e8;
+  --popular-spacing: 64px;
+  gap: var(--recipe-gap);
+  padding-block: 64px var(--popular-spacing);
+}
+
+@media screen and (min-width: 768px) {
+  .page {
+    --recipe-gap: 40px;
+    --recipe-heading-size: 24px;
+    --recipe-heading-line: 1.17;
+    --popular-spacing: 100px;
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .page {
+    --popular-spacing: 120px;
+    padding-block-start: 80px;
+  }
+}

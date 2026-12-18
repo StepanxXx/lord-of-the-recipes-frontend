@@ -1,0 +1,20 @@
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+@media only screen and (min-width: 768px) {
+  .filters {
+    flex-direction: row;
+    margin-bottom: 40px;
+  }
+}
+
+@media only screen and (min-width: 1440px) {
+  .filters {
+    flex-direction: column;
+    max-width: 330px;
+  }
+}

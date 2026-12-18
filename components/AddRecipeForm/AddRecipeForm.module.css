@@ -1,0 +1,639 @@
+.form {
+  --error-color: #ae0000;
+
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+@media screen and (min-width: 768px) {
+  .form {
+    gap: 80px;
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .form {
+    display: grid;
+    grid-template-columns: 551px minmax(0, 1fr);
+  }
+}
+
+.form svg {
+  fill: currentColor;
+}
+
+.photoField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media screen and (min-width: 768px) {
+  .photoField {
+    gap: 16px;
+  }
+}
+
+.photo {
+  position: relative;
+  width: 100%;
+  height: 318px;
+  border-radius: 30px;
+  border: 1px dashed var(--gray);
+  color: var(--black);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media screen and (min-width: 768px) {
+  .photo {
+    height: 400px;
+  }
+}
+
+.upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media screen and (min-width: 768px) {
+  .upload {
+    gap: 16px;
+  }
+}
+
+.photoFilled:has(:focus-visible) {
+  outline: 2px solid var(--black);
+  outline-offset: 2px;
+}
+
+.preview {
+  object-fit: cover;
+}
+
+.fileInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.uploadText,
+.uploadAnother {
+  text-decoration: underline;
+}
+
+.uploadAnother {
+  align-self: center;
+  margin-top: 8px;
+  color: var(--black);
+  cursor: pointer;
+}
+
+@media screen and (min-width: 768px) {
+  .uploadAnother {
+    margin-top: 4px;
+  }
+}
+
+.uploadSvg {
+  width: 50px;
+  height: 50px;
+}
+
+@media screen and (min-width: 768px) {
+  .uploadSvg {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+@media screen and (min-width: 768px) {
+  .fields {
+    max-width: 650px;
+    gap: 80px;
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .fields {
+    max-width: none;
+  }
+}
+
+.specsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+@media screen and (min-width: 768px) {
+  .specsWrapper {
+    gap: 40px;
+  }
+}
+
+.listError {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+.retryBtn {
+  font-weight: 700;
+  text-decoration: underline;
+  color: var(--black);
+}
+
+.dropFieldsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media screen and (min-width: 768px) {
+  .dropFieldsWrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px 20px;
+  }
+
+  .areaField {
+    grid-column: 1 / -1;
+    width: 330px;
+  }
+
+  .quantityField {
+    margin-top: 55px;
+  }
+}
+
+.nameField {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+@media screen and (min-width: 768px) {
+  .nameField {
+    margin-bottom: 20px;
+    gap: 40px;
+  }
+}
+
+.title {
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 133%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--black);
+}
+
+@media screen and (min-width: 768px) {
+  .title {
+    font-size: 24px;
+    line-height: 117%;
+  }
+}
+
+.textInput {
+  width: 100%;
+  color: var(--black);
+}
+
+textarea.textInput {
+  resize: none;
+  field-sizing: content;
+}
+
+.counter {
+  color: var(--gray);
+}
+
+.title::placeholder,
+.textInput::placeholder {
+  color: var(--gray);
+  opacity: 1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media screen and (min-width: 768px) {
+  .field {
+    gap: 16px;
+  }
+}
+
+.label {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 150%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--black);
+}
+
+@media screen and (min-width: 768px) {
+  .label {
+    font-size: 20px;
+    line-height: 120%;
+  }
+}
+
+.time {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+@media screen and (min-width: 768px) {
+  .time {
+    gap: 16px;
+  }
+}
+
+.timeDefault {
+  color: var(--gray);
+}
+
+.timeValue {
+  color: var(--black);
+}
+
+.roundBtn,
+.trashBtn,
+.trashBtnActive {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--gray);
+  border-radius: 30px;
+}
+
+@media screen and (min-width: 768px) {
+  .roundBtn,
+  .trashBtn,
+  .trashBtnActive {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+.svgTime {
+  width: 16px;
+  height: 16px;
+}
+
+@media screen and (min-width: 768px) {
+  .svgTime {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.underline {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--gray);
+}
+
+.addIngredientWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.ingredientList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+}
+
+.ingredientCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ingredientImage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: 75px;
+  height: 75px;
+  border: 1px solid var(--gray);
+  border-radius: 15px;
+}
+
+.ingredientInfo {
+  min-width: 0;
+  margin-block: 14px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.ingredientMeasure {
+  color: var(--gray);
+}
+
+.ingredientName {
+  margin-bottom: 2px;
+}
+
+.removeBtn {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+@media screen and (min-width: 768px) {
+  .addIngredientWrapper {
+    gap: 40px;
+  }
+
+  .ingredientList {
+    grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+    gap: 28px;
+  }
+
+  .ingredientCard {
+    gap: 14px;
+  }
+
+  .ingredientImage {
+    width: 90px;
+    height: 90px;
+  }
+
+  .ingredientImage img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .ingredientName {
+    margin-bottom: 4px;
+  }
+}
+
+.addBtn {
+  display: flex;
+  gap: 8px;
+  border: 1px solid var(--main-color);
+  border-radius: 30px;
+  padding: 13px 19px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--main-color);
+}
+
+@media screen and (min-width: 768px) {
+  .addBtn {
+    padding: 15px 31px;
+  }
+}
+
+.addBtn:disabled {
+  border-color: var(--gray);
+  color: var(--gray);
+  cursor: not-allowed;
+}
+
+.svgAdd {
+  width: 20px;
+  height: 20px;
+}
+
+@media screen and (min-width: 768px) {
+  .svgAdd {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.instructionsAndActionsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+@media screen and (min-width: 768px) {
+  .instructionsAndActionsWrapper {
+    gap: 80px;
+  }
+}
+
+.enterRecipeRow {
+  margin-top: 24px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.trashBtn {
+  color: var(--gray);
+}
+
+.trashBtnActive {
+  border-color: var(--black);
+  color: var(--black);
+}
+
+.publishBtn {
+  border-radius: 30px;
+  padding: 14px 32px;
+  background-color: var(--main-color);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+@media screen and (min-width: 768px) {
+  .publishBtn {
+    padding: 16px 39px;
+  }
+}
+
+.publishBtn:disabled {
+  background-color: var(--gray);
+  cursor: wait;
+}
+
+.title,
+.textInput {
+  padding: 0;
+  border: none;
+  outline: none;
+}
+
+.textInput:not(:placeholder-shown) + .counter span {
+  color: var(--black);
+}
+
+.photo,
+.ingredientImage,
+.underline {
+  transition: border-color var(--transition-time);
+}
+
+.uploadSvg,
+.uploadText {
+  transition: transform var(--transition-time);
+}
+
+.title::placeholder,
+.counter span,
+.timeDefault,
+.timeValue,
+.removeBtn {
+  transition: color var(--transition-time);
+}
+
+.roundBtn,
+.trashBtn,
+.trashBtnActive,
+.addBtn,
+.publishBtn {
+  transition:
+    background-color var(--transition-time),
+    border-color var(--transition-time),
+    color var(--transition-time);
+}
+
+.title:hover::placeholder,
+.title:focus::placeholder {
+  color: var(--black);
+}
+
+.timeDefault:hover,
+.timeDefault:focus-within {
+  color: var(--black);
+}
+
+.underline:hover,
+.underline:focus-within {
+  border-color: var(--black);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .title:placeholder-shown:hover,
+  .title:placeholder-shown:focus {
+    mask: linear-gradient(110deg, #000 45%, rgb(0 0 0 / 0.25) 50%, #000 55%)
+      100% 0 / 300% 100% no-repeat;
+    animation: shine 2s linear infinite;
+  }
+}
+
+@keyframes shine {
+  from {
+    mask-position: 100% 0;
+  }
+
+  to {
+    mask-position: 0 0;
+  }
+}
+
+@media (hover: hover) {
+  .removeBtn {
+    color: var(--gray);
+  }
+
+  .ingredientCard:hover .removeBtn,
+  .ingredientCard:has(:focus-visible) .removeBtn {
+    color: var(--black);
+  }
+
+  .ingredientCard:hover .ingredientImage,
+  .ingredientCard:has(:focus-visible) .ingredientImage {
+    border-color: var(--black);
+  }
+
+  .photo:hover,
+  .photo:has(:focus-visible) {
+    border-color: var(--black);
+  }
+
+  .photo:hover .uploadSvg,
+  .photo:hover .uploadText,
+  .photo:has(:focus-visible) .uploadSvg,
+  .photo:has(:focus-visible) .uploadText {
+    transform: scale(1.1);
+  }
+
+  .roundBtn:hover,
+  .roundBtn:focus-visible,
+  .trashBtnActive:hover,
+  .trashBtnActive:focus-visible,
+  .addBtn:enabled:hover,
+  .addBtn:enabled:focus-visible {
+    border-color: var(--black);
+    background-color: var(--black);
+    color: var(--white);
+  }
+
+  .publishBtn:enabled:hover,
+  .publishBtn:enabled:focus-visible {
+    background-color: var(--black);
+  }
+}
+
+.underline:has([aria-invalid='true']) {
+  border-color: var(--error-color);
+}
+
+.photo:has([aria-invalid='true']) {
+  border-color: var(--error-color);
+  color: var(--error-color);
+}
+
+.title[aria-invalid='true'],
+.title[aria-invalid='true']::placeholder,
+.textInput[aria-invalid='true'],
+.textInput[aria-invalid='true']::placeholder,
+.textInput[aria-invalid='true'] + .counter,
+.textInput[aria-invalid='true'] + .counter span {
+  color: var(--error-color);
+}
+
+.error {
+  color: var(--error-color);
+}

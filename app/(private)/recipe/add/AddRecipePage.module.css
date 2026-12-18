@@ -1,0 +1,19 @@
+.section {
+  padding-top: 64px;
+}
+
+.header {
+  margin-bottom: 32px;
+}
+
+@media (min-width: 768px) {
+  .header {
+    margin-bottom: 40px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .section {
+    padding-top: 80px;
+  }
+}

@@ -1,0 +1,111 @@
+.pagination {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pageLink {
+  width: 40px;
+  height: 40px;
+  border-radius: 100px;
+  border: 1px solid var(--gray);
+  background-color: transparent;
+  color: var(--black);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.43;
+  letter-spacing: 0.17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color var(--transition-time),
+    color var(--transition-time);
+}
+
+/* .pageLink:hover,
+.pageLink:focus-visible {
+  border-color: var(--gray);
+} */
+
+.activeLink {
+  border-color: var(--black);
+  color: var(--main-color);
+}
+
+.recipes {
+  margin-top: 32px;
+}
+
+.recipes .list {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-inline: 6px;
+}
+
+.recipes .hiddenArrow {
+  display: none;
+}
+
+.recipes .pageLink,
+.recipes .breakLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.43;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.recipes .pageLink:hover,
+.recipes .pageLink:focus-visible,
+.recipes .breakLink:hover,
+.recipes .breakLink:focus-visible,
+.recipes .activeLink {
+  border-color: var(--black);
+}
+
+@media (min-width: 768px) {
+  .pagination {
+    margin-top: 60px;
+  }
+
+  .pageLink {
+    border: 1px solid transparent;
+  }
+
+  .activeLink {
+    border-color: var(--black);
+    color: var(--main-color);
+  }
+
+  .recipes {
+    margin-top: 40px;
+  }
+
+  .recipes .pageLink,
+  .recipes .breakLink {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 1440px) {
+  .recipes {
+    margin-top: 60px;
+  }
+}
