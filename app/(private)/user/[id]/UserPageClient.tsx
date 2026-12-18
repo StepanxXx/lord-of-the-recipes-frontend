@@ -196,12 +196,12 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
       }
 
       if (isOwnProfile && activeTab === 'following' && !nextFollowingState) {
+        queryClient.invalidateQueries({
+          queryKey: ['user-tab', profileId, isOwnProfile, 'following'],
+        });
+
         if (items.length === 1 && page > 1) {
           setPage(prev => prev - 1);
-        } else {
-          queryClient.invalidateQueries({
-            queryKey: ['user-tab', profileId, 'following'],
-          });
         }
       }
     },
