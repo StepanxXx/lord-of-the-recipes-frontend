@@ -245,7 +245,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
     <section className={styles.section}>
       <div className={styles.container}>
         <div className={styles.header}>
-          <PathInfo current="users" />
+          <PathInfo current="Profile" />
           <MainTitle>Profile</MainTitle>
           <Subtitle>
             Reveal your culinary art, share your favorite recipe and create
