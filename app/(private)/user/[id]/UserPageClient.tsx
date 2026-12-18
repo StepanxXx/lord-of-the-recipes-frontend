@@ -1,13 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  keepPreviousData,
-  useQueryClient,
-  useMutation,
-  useQuery,
-} from '@tanstack/react-query';
+import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
 import { useDebouncedCallback } from 'use-debounce';
+import { getApiErrorMessage } from '@/lib/api/errors';
 import { syncFavoriteRecipeIds } from '@/hooks/useRecipeFavorites';
 import { useAuthStore } from '@/store/authStore';
 import { TabKey, TabResponse, UserProfileData } from '@/types/user';
@@ -19,6 +15,7 @@ import {
   toggleFollowUser,
   updateUserAvatar,
 } from '@/lib/api/user';
+import Loader from '@/components/Loader/Loader';
 import PathInfo from '@/components/PathInfo/PathInfo';
 import MainTitle from '@/components/MainTitle/MainTitle';
 import Subtitle from '@/components/Subtitle/Subtitle';
@@ -46,12 +43,15 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   const [page, setPage] = useState<number>(1);
 
   const profileQueryKey = ['user-profile', profileId, isOwnProfile];
-  const { data: profile, isLoading: isProfileLoading } =
-    useQuery<UserProfileData>({
-      queryKey: profileQueryKey,
-      queryFn: () => fetchUserProfile(profileId, isOwnProfile),
-      enabled: Boolean(profileId) && !isInitializing,
-    });
+  const {
+    data: profile,
+    isPending: isProfilePending,
+    error: profileError,
+  } = useQuery<UserProfileData>({
+    queryKey: profileQueryKey,
+    queryFn: () => fetchUserProfile(profileId, isOwnProfile),
+    enabled: Boolean(profileId) && !isInitializing,
+  });
 
   const myFollowingQueryKey = [
     'my-following-ids',
@@ -69,7 +69,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
         isOwnProfile,
         tab: 'following',
         page: 1,
-        limit: 12,
+        limit: 100,
       });
     },
     enabled: Boolean(currentUser?.id) && !isInitializing,
@@ -81,7 +81,11 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   );
 
   const tabQueryKey = ['user-tab', profileId, isOwnProfile, activeTab, page];
-  const { data: tabData, isLoading: isTabLoading } = useQuery<TabResponse>({
+  const {
+    data: tabData,
+    isLoading: isTabLoading,
+    isError: isTabError,
+  } = useQuery<TabResponse>({
     queryKey: tabQueryKey,
     queryFn: () =>
       fetchUserTabItems({
@@ -91,7 +95,8 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
         page,
       }),
     enabled: Boolean(profileId) && Boolean(currentUser?.id) && !isInitializing,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[3] === activeTab ? previousData : undefined,
   });
 
   const items = tabData?.items ?? [];
@@ -160,11 +165,9 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
 
       queryClient.invalidateQueries({ queryKey: myFollowingQueryKey });
 
-      if (activeTab === 'followers') {
-        queryClient.invalidateQueries({
-          queryKey: ['user-tab', profileId, 'followers'],
-        });
-      }
+      queryClient.invalidateQueries({
+        queryKey: ['user-tab', profileId, isOwnProfile, 'followers'],
+      });
     },
   });
 
@@ -229,12 +232,14 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
     openModal('logout');
   };
 
-  if (isInitializing || isProfileLoading || !profile) {
+  if (isProfilePending) return <Loader />;
+
+  if (!profile) {
     return (
       <section className={styles.section}>
-        <div className={styles.container}>
-          <p className={styles.loader}>Loading profile...</p>
-        </div>
+        <p className={styles.container} role="status">
+          {getApiErrorMessage(profileError)}
+        </p>
       </section>
     );
   }
@@ -277,6 +282,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
               isOwnProfile={isOwnProfile}
               items={items}
               isLoading={isTabLoading}
+              hasError={isTabError && !tabData}
               currentUserId={currentUser?.id}
               followingIds={followingIds}
               onDeleteRecipe={recipeId => {
