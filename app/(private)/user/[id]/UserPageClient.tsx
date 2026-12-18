@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
-import { useDebouncedCallback } from 'use-debounce';
 import toast from 'react-hot-toast';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { syncFavoriteRecipeIds } from '@/hooks/useRecipeFavorites';
@@ -115,17 +114,14 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   });
 
   const deleteItemMutation = useMutation({
-    mutationFn: ({
-      recipeId,
-      tab,
-    }: {
-      recipeId: string;
-      tab: 'recipes' | 'favorites';
-    }) =>
-      tab === 'recipes'
-        ? deleteOwnRecipe(recipeId)
-        : removeFavoriteRecipe(recipeId),
-    onSuccess: async (_, { recipeId, tab }) => {
+    mutationKey: ['profile-action'],
+    mutationFn: ({ id, tab }: { id: string; tab: 'recipes' | 'favorites' }) =>
+      tab === 'recipes' ? deleteOwnRecipe(id) : removeFavoriteRecipe(id),
+    onSettled: (_data, _error, { tab }) =>
+      queryClient.invalidateQueries({
+        queryKey: ['user-tab', profileId, isOwnProfile, tab],
+      }),
+    onSuccess: async (_, { id, tab }) => {
       if (tab === 'recipes') toast.success('Recipe deleted');
       queryClient.setQueryData<UserProfileData>(profileQueryKey, old => {
         if (!old) return old;
@@ -141,11 +137,8 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
       if (activeTab === tab && items.length === 1 && page > 1) {
         setPage(prev => prev - 1);
       }
-      void queryClient.invalidateQueries({
-        queryKey: ['user-tab', profileId, isOwnProfile, tab],
-      });
       if (tab === 'favorites') {
-        await syncFavoriteRecipeIds(queryClient, profileId, recipeId, false);
+        await syncFavoriteRecipeIds(queryClient, profileId, id, false);
       }
     },
   });
@@ -153,6 +146,8 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   const profileFollowMutation = useMutation({
     mutationFn: (nextFollowingState: boolean) =>
       toggleFollowUser(profileId, nextFollowingState),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: myFollowingQueryKey }),
     onSuccess: (_, nextFollowingState) => {
       queryClient.setQueryData<UserProfileData>(profileQueryKey, old =>
         old
@@ -166,8 +161,6 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
           : old
       );
 
-      queryClient.invalidateQueries({ queryKey: myFollowingQueryKey });
-
       queryClient.invalidateQueries({
         queryKey: ['user-tab', profileId, isOwnProfile, 'followers'],
       });
@@ -175,13 +168,16 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   });
 
   const cardFollowMutation = useMutation({
+    mutationKey: ['profile-action'],
     mutationFn: ({
-      cardUserId,
+      id,
       nextFollowingState,
     }: {
-      cardUserId: string;
+      id: string;
       nextFollowingState: boolean;
-    }) => toggleFollowUser(cardUserId, nextFollowingState),
+    }) => toggleFollowUser(id, nextFollowingState),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: myFollowingQueryKey }),
     onSuccess: (_, { nextFollowingState }) => {
       if (isOwnProfile) {
         queryClient.setQueryData<UserProfileData>(profileQueryKey, old =>
@@ -197,8 +193,6 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
         );
       }
 
-      queryClient.invalidateQueries({ queryKey: myFollowingQueryKey });
-
       if (isOwnProfile && activeTab === 'following' && !nextFollowingState) {
         if (items.length === 1 && page > 1) {
           setPage(prev => prev - 1);
@@ -211,19 +205,25 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
     },
   });
 
-  const debouncedProfileFollow = useDebouncedCallback((nextState: boolean) => {
-    profileFollowMutation.mutate(nextState);
-  }, 250);
+  const isActionPending = (id: string) =>
+    queryClient.isMutating({
+      mutationKey: ['profile-action'],
+      predicate: ({ state }) => (state.variables as { id: string }).id === id,
+    }) > 0;
 
-  const debouncedCardFollow = useDebouncedCallback(
-    (cardUserId: string, currentlyFollowing: boolean) => {
+  const handleDeleteRecipe = (id: string) => {
+    if (activeTab !== 'recipes' && activeTab !== 'favorites') return;
+    if (!isActionPending(id)) deleteItemMutation.mutate({ id, tab: activeTab });
+  };
+
+  const handleCardFollow = (id: string, currentlyFollowing: boolean) => {
+    if (!isActionPending(id)) {
       cardFollowMutation.mutate({
-        cardUserId,
+        id,
         nextFollowingState: !currentlyFollowing,
       });
-    },
-    250
-  );
+    }
+  };
 
   const handleTabChange = (tabKey: TabKey) => {
     if (tabKey === activeTab) return;
@@ -249,6 +249,12 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
 
   const isFollowingProfile = followingIds.has(profile.id);
 
+  const handleProfileFollow = () => {
+    if (!profileFollowMutation.isPending) {
+      profileFollowMutation.mutate(!isFollowingProfile);
+    }
+  };
+
   return (
     <section className={styles.section}>
       <div className={styles.container}>
@@ -270,7 +276,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
               isAvatarUploading={avatarMutation.isPending}
               onAvatarChange={file => avatarMutation.mutate(file)}
               onLogout={handleLogout}
-              onFollowToggle={() => debouncedProfileFollow(!isFollowingProfile)}
+              onFollowToggle={handleProfileFollow}
             />
           </aside>
 
@@ -288,12 +294,8 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
               hasError={isTabError && !tabData}
               currentUserId={currentUser?.id}
               followingIds={followingIds}
-              onDeleteRecipe={recipeId => {
-                if (activeTab === 'recipes' || activeTab === 'favorites') {
-                  deleteItemMutation.mutate({ recipeId, tab: activeTab });
-                }
-              }}
-              onToggleUserFollow={debouncedCardFollow}
+              onDeleteRecipe={handleDeleteRecipe}
+              onToggleUserFollow={handleCardFollow}
             />
             {totalPages > 1 && (
               <ListPagination

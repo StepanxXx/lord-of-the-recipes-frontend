@@ -62,7 +62,7 @@ export default function SignUpForm() {
           }
         }}
       >
-        {({ values, status, isSubmitting }) => (
+        {({ values, status, isValid, isSubmitting }) => (
           <Form className={css.form} noValidate>
             <div className={css.fields}>
               <FormField name="name" label="Name*" autoComplete="name" />
@@ -78,7 +78,7 @@ export default function SignUpForm() {
                 type="password"
                 autoComplete="new-password"
               />
-              {status && (
+              {status && isValid && (
                 <p className={css.error} role="alert">
                   {status}
                 </p>
