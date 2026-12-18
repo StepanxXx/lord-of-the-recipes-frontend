@@ -73,7 +73,7 @@ const CategoryDetailsPage = async ({ params, searchParams }: Props) => {
   return (
     <section className={css.section}>
       <div className="container">
-        <Link href={'/'} className={css.backBtn}>
+        <Link href="/#categories" className={css.backBtn}>
           <Icon name="arrow-back" size={8} /> Back
         </Link>
         <MainTitle as="h2">

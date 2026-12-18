@@ -39,7 +39,7 @@ export default async function CategoryList({ categories }: CategoryListProps) {
   });
   return (
     <section className={css.section}>
-      <div className="container">
+      <div id="categories" className="container">
         <MainTitle as="h2">Categories</MainTitle>
         <Subtitle>
           Discover a limitless world of culinary possibilities and enjoy
