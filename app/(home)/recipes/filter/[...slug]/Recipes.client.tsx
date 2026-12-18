@@ -15,8 +15,8 @@ interface RecipesClientProps {
   category: string;
   ingredient?: string;
   area?: string;
-  ingredients: Ingredient[];
-  areas: RecipeArea[];
+  ingredients?: Ingredient[];
+  areas?: RecipeArea[];
 }
 
 function getPageHref(pathname: string, search: string, page: number) {
