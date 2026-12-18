@@ -7,17 +7,22 @@ interface ListPaginationProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  variant?: 'recipes';
 }
 
 export default function ListPagination({
   currentPage,
   totalPages,
   onPageChange,
+  variant,
 }: ListPaginationProps) {
   if (totalPages <= 1) return null;
 
   return (
-    <nav className={styles.pagination} aria-label="Pagination">
+    <nav
+      className={`${styles.pagination}${variant === 'recipes' ? ` ${styles.recipes}` : ''}`}
+      aria-label="Pagination"
+    >
       <ReactPaginate
         pageCount={totalPages}
         forcePage={currentPage - 1}
@@ -27,6 +32,10 @@ export default function ListPagination({
         breakLabel="..."
         previousLabel={null}
         nextLabel={null}
+        previousClassName={
+          variant === 'recipes' ? styles.hiddenArrow : undefined
+        }
+        nextClassName={variant === 'recipes' ? styles.hiddenArrow : undefined}
         containerClassName={styles.list}
         pageClassName={styles.pageItem}
         pageLinkClassName={styles.pageLink}

@@ -116,11 +116,15 @@
   }
 }
 
-.linkBtn:hover,
-.linkBtn:focus,
-.linkBtn:active {
+.linkBtn:enabled:hover,
+.linkBtn:enabled:focus,
+.linkBtn:enabled:active {
   background-color: var(--white);
   color: #050505;
+}
+
+.linkBtn:disabled {
+  cursor: default;
 }
 
 .heroImgs {
