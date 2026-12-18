@@ -85,6 +85,7 @@ export default function RecipeFilters({
         onChange={handleIngredientChange}
         options={ingredientOptions}
         placeholder="Ingredients"
+        searchPlaceholder="Search ingredient"
       />
       <CustomSelect
         id="recipe-filter-area"
