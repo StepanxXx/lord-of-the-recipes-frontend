@@ -2,9 +2,8 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { ThreeDots } from 'react-loader-spinner';
+import Loader from '@/components/Loader/Loader';
 import { useAuthStore } from '@/store/authStore';
-import css from './PrivateRoute.module.css';
 
 type Props = {
   children: ReactNode;
@@ -22,11 +21,7 @@ export default function PrivateRoute({ children }: Props) {
   }, [isInitializing, isAuthenticated, router]);
 
   if (isInitializing || !isAuthenticated) {
-    return (
-      <div className={css.loader} role="status" aria-label="Loading">
-        <ThreeDots color="#050505" width={60} height={60} />
-      </div>
-    );
+    return <Loader />;
   }
 
   return children;

@@ -1,9 +1,5 @@
-const Loading = () => {
-  return (
-    <div>
-      <h1>Loading...</h1>
-    </div>
-  );
-};
+import Loader from '@/components/Loader/Loader';
 
-export default Loading;
+export default function Loading() {
+  return <Loader />;
+}

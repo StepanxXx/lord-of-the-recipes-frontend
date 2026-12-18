@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import Loader from '@/components/Loader/Loader';
 import RecipeFilters from '@/components/RecipeFilters/RecipeFilters';
 import { useRecipes } from '@/hooks/useRecipes';
 import { useRecipeFavorites } from '@/hooks/useRecipeFavorites';
@@ -92,7 +93,7 @@ export default function RecipesClient({
         />
       </div>
       <div className={css.recipes} aria-busy={isLoading || isFetching}>
-        {isLoading && <p role="status">Loading recipes...</p>}
+        {isLoading && <Loader />}
         {!isLoading && recipes.length === 0 && (
           <p role="status">No recipes found.</p>
         )}
