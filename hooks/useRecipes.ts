@@ -45,6 +45,18 @@ export function useRecipes({
         page,
         limit: resolvedLimit,
       }),
+    placeholderData: (previousData, previousQuery) => {
+      const previous = previousQuery?.queryKey[1];
+
+      if (
+        previous?.category === category &&
+        previous.area === normalizedArea &&
+        previous.ingredient === normalizedIngredient &&
+        previous.limit === resolvedLimit
+      ) {
+        return previousData;
+      }
+    },
     enabled: limit !== null,
   });
 
