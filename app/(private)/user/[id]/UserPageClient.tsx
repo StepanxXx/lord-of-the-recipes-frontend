@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { syncFavoriteRecipeIds } from '@/hooks/useRecipeFavorites';
 import { useAuthStore } from '@/store/authStore';
-import { TabKey, TabResponse, UserProfileData } from '@/types/user';
+import { RecipeItem, TabKey, TabResponse, UserProfileData } from '@/types/user';
 import {
   deleteOwnRecipe,
   fetchUserProfile,
@@ -23,6 +23,7 @@ import UserInfo from '@/components/UserInfo/UserInfo';
 import TabsList from '@/components/TabsList/TabsList';
 import ListItems from '@/components/ListItems/ListItems';
 import ListPagination from '@/components/ListPagination/ListPagination';
+import DeleteRecipeModal from '@/components/DeleteRecipeModal/DeleteRecipeModal';
 import styles from './UserPage.module.css';
 
 interface UserPageClientProps {
@@ -41,6 +42,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
 
   const [activeTab, setActiveTab] = useState<TabKey>('recipes');
   const [page, setPage] = useState<number>(1);
+  const [recipeToDelete, setRecipeToDelete] = useState<RecipeItem | null>(null);
 
   const profileQueryKey = ['user-profile', profileId, isOwnProfile];
   const {
@@ -211,9 +213,21 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
       predicate: ({ state }) => (state.variables as { id: string }).id === id,
     }) > 0;
 
-  const handleDeleteRecipe = (id: string) => {
-    if (activeTab !== 'recipes' && activeTab !== 'favorites') return;
-    if (!isActionPending(id)) deleteItemMutation.mutate({ id, tab: activeTab });
+  const handleDeleteRecipe = (recipe: RecipeItem) => {
+    if (isActionPending(recipe.id)) return;
+
+    if (activeTab === 'recipes') {
+      setRecipeToDelete(recipe);
+    } else {
+      deleteItemMutation.mutate({ id: recipe.id, tab: 'favorites' });
+    }
+  };
+
+  const handleConfirmDelete = () => {
+    if (!recipeToDelete) return;
+
+    deleteItemMutation.mutate({ id: recipeToDelete.id, tab: 'recipes' });
+    setRecipeToDelete(null);
   };
 
   const handleCardFollow = (id: string, currentlyFollowing: boolean) => {
@@ -307,6 +321,11 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
           </div>
         </div>
       </div>
+      <DeleteRecipeModal
+        recipe={recipeToDelete}
+        onConfirm={handleConfirmDelete}
+        onClose={() => setRecipeToDelete(null)}
+      />
     </section>
   );
 }

@@ -14,7 +14,7 @@ interface ListItemsProps {
   hasError: boolean;
   currentUserId?: string;
   followingIds: Set<string>;
-  onDeleteRecipe: (recipeId: string) => void;
+  onDeleteRecipe: (recipe: RecipeItem) => void;
   onToggleUserFollow: (userId: string, currentlyFollowing: boolean) => void;
 }
 
