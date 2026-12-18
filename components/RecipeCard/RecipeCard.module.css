@@ -69,6 +69,10 @@
   height: 36px;
   border: 1px solid var(--gray);
   border-radius: 50%;
+  transition:
+    background-color var(--transition-time),
+    border-color var(--transition-time),
+    color var(--transition-time);
 }
 
 .action[aria-pressed='true'] {
@@ -79,6 +83,15 @@
 .action:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .action:enabled:hover,
+  .action:enabled:focus-visible {
+    border-color: var(--black);
+    background-color: var(--black);
+    color: var(--white);
+  }
 }
 
 @media screen and (min-width: 768px) {

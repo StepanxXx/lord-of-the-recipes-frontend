@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import css from './Nav.module.css';
+import isHomeSection from '@/lib/isHomeSection';
 
 const LINKS = [
   { href: '/', label: 'Home' },
@@ -20,18 +21,24 @@ export default function Nav({ variant = 'header', onNavigate }: NavProps) {
   return (
     <nav aria-label="Main">
       <ul className={`${css.list} ${css[variant]}`}>
-        {LINKS.map(({ href, label }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              className={`${css.link} ${pathname === href ? css.active : ''}`}
-              aria-current={pathname === href ? 'page' : undefined}
-              onClick={onNavigate}
-            >
-              {label}
-            </Link>
-          </li>
-        ))}
+        {LINKS.map(({ href, label }) => {
+          const isCurrentPage = pathname === href;
+          const isActive =
+            href === '/' ? isHomeSection(pathname) : isCurrentPage;
+
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                className={`${css.link} ${isActive ? css.active : ''}`}
+                aria-current={isCurrentPage ? 'page' : undefined}
+                onClick={onNavigate}
+              >
+                {label}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

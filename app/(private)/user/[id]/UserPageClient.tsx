@@ -1,16 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  keepPreviousData,
-  useQueryClient,
-  useMutation,
-  useQuery,
-} from '@tanstack/react-query';
-import { useDebouncedCallback } from 'use-debounce';
+import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { getApiErrorMessage } from '@/lib/api/errors';
 import { syncFavoriteRecipeIds } from '@/hooks/useRecipeFavorites';
 import { useAuthStore } from '@/store/authStore';
-import { TabKey, TabResponse, UserProfileData } from '@/types/user';
+import { RecipeItem, TabKey, TabResponse, UserProfileData } from '@/types/user';
 import {
   deleteOwnRecipe,
   fetchUserProfile,
@@ -19,6 +15,7 @@ import {
   toggleFollowUser,
   updateUserAvatar,
 } from '@/lib/api/user';
+import Loader from '@/components/Loader/Loader';
 import PathInfo from '@/components/PathInfo/PathInfo';
 import MainTitle from '@/components/MainTitle/MainTitle';
 import Subtitle from '@/components/Subtitle/Subtitle';
@@ -26,6 +23,7 @@ import UserInfo from '@/components/UserInfo/UserInfo';
 import TabsList from '@/components/TabsList/TabsList';
 import ListItems from '@/components/ListItems/ListItems';
 import ListPagination from '@/components/ListPagination/ListPagination';
+import DeleteRecipeModal from '@/components/DeleteRecipeModal/DeleteRecipeModal';
 import styles from './UserPage.module.css';
 
 interface UserPageClientProps {
@@ -44,14 +42,18 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
 
   const [activeTab, setActiveTab] = useState<TabKey>('recipes');
   const [page, setPage] = useState<number>(1);
+  const [recipeToDelete, setRecipeToDelete] = useState<RecipeItem | null>(null);
 
   const profileQueryKey = ['user-profile', profileId, isOwnProfile];
-  const { data: profile, isLoading: isProfileLoading } =
-    useQuery<UserProfileData>({
-      queryKey: profileQueryKey,
-      queryFn: () => fetchUserProfile(profileId, isOwnProfile),
-      enabled: Boolean(profileId) && !isInitializing,
-    });
+  const {
+    data: profile,
+    isPending: isProfilePending,
+    error: profileError,
+  } = useQuery<UserProfileData>({
+    queryKey: profileQueryKey,
+    queryFn: () => fetchUserProfile(profileId, isOwnProfile),
+    enabled: Boolean(profileId) && !isInitializing,
+  });
 
   const myFollowingQueryKey = [
     'my-following-ids',
@@ -69,7 +71,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
         isOwnProfile,
         tab: 'following',
         page: 1,
-        limit: 12,
+        limit: 100,
       });
     },
     enabled: Boolean(currentUser?.id) && !isInitializing,
@@ -81,7 +83,11 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   );
 
   const tabQueryKey = ['user-tab', profileId, isOwnProfile, activeTab, page];
-  const { data: tabData, isLoading: isTabLoading } = useQuery<TabResponse>({
+  const {
+    data: tabData,
+    isLoading: isTabLoading,
+    isError: isTabError,
+  } = useQuery<TabResponse>({
     queryKey: tabQueryKey,
     queryFn: () =>
       fetchUserTabItems({
@@ -91,7 +97,8 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
         page,
       }),
     enabled: Boolean(profileId) && Boolean(currentUser?.id) && !isInitializing,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[3] === activeTab ? previousData : undefined,
   });
 
   const items = tabData?.items ?? [];
@@ -100,6 +107,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   const avatarMutation = useMutation({
     mutationFn: (file: File) => updateUserAvatar(file),
     onSuccess: newAvatarUrl => {
+      toast.success('Photo updated');
       updateAvatar(newAvatarUrl);
       queryClient.setQueryData<UserProfileData>(profileQueryKey, old =>
         old ? { ...old, avatar: newAvatarUrl } : old
@@ -108,17 +116,15 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   });
 
   const deleteItemMutation = useMutation({
-    mutationFn: ({
-      recipeId,
-      tab,
-    }: {
-      recipeId: string;
-      tab: 'recipes' | 'favorites';
-    }) =>
-      tab === 'recipes'
-        ? deleteOwnRecipe(recipeId)
-        : removeFavoriteRecipe(recipeId),
-    onSuccess: async (_, { recipeId, tab }) => {
+    mutationKey: ['profile-action'],
+    mutationFn: ({ id, tab }: { id: string; tab: 'recipes' | 'favorites' }) =>
+      tab === 'recipes' ? deleteOwnRecipe(id) : removeFavoriteRecipe(id),
+    onSettled: (_data, _error, { tab }) =>
+      queryClient.invalidateQueries({
+        queryKey: ['user-tab', profileId, isOwnProfile, tab],
+      }),
+    onSuccess: async (_, { id, tab }) => {
+      if (tab === 'recipes') toast.success('Recipe deleted');
       queryClient.setQueryData<UserProfileData>(profileQueryKey, old => {
         if (!old) return old;
         if (tab === 'recipes') {
@@ -133,11 +139,8 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
       if (activeTab === tab && items.length === 1 && page > 1) {
         setPage(prev => prev - 1);
       }
-      void queryClient.invalidateQueries({
-        queryKey: ['user-tab', profileId, isOwnProfile, tab],
-      });
       if (tab === 'favorites') {
-        await syncFavoriteRecipeIds(queryClient, profileId, recipeId, false);
+        await syncFavoriteRecipeIds(queryClient, profileId, id, false);
       }
     },
   });
@@ -145,6 +148,8 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
   const profileFollowMutation = useMutation({
     mutationFn: (nextFollowingState: boolean) =>
       toggleFollowUser(profileId, nextFollowingState),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: myFollowingQueryKey }),
     onSuccess: (_, nextFollowingState) => {
       queryClient.setQueryData<UserProfileData>(profileQueryKey, old =>
         old
@@ -158,24 +163,23 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
           : old
       );
 
-      queryClient.invalidateQueries({ queryKey: myFollowingQueryKey });
-
-      if (activeTab === 'followers') {
-        queryClient.invalidateQueries({
-          queryKey: ['user-tab', profileId, 'followers'],
-        });
-      }
+      queryClient.invalidateQueries({
+        queryKey: ['user-tab', profileId, isOwnProfile, 'followers'],
+      });
     },
   });
 
   const cardFollowMutation = useMutation({
+    mutationKey: ['profile-action'],
     mutationFn: ({
-      cardUserId,
+      id,
       nextFollowingState,
     }: {
-      cardUserId: string;
+      id: string;
       nextFollowingState: boolean;
-    }) => toggleFollowUser(cardUserId, nextFollowingState),
+    }) => toggleFollowUser(id, nextFollowingState),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: myFollowingQueryKey }),
     onSuccess: (_, { nextFollowingState }) => {
       if (isOwnProfile) {
         queryClient.setQueryData<UserProfileData>(profileQueryKey, old =>
@@ -191,33 +195,49 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
         );
       }
 
-      queryClient.invalidateQueries({ queryKey: myFollowingQueryKey });
-
       if (isOwnProfile && activeTab === 'following' && !nextFollowingState) {
+        queryClient.invalidateQueries({
+          queryKey: ['user-tab', profileId, isOwnProfile, 'following'],
+        });
+
         if (items.length === 1 && page > 1) {
           setPage(prev => prev - 1);
-        } else {
-          queryClient.invalidateQueries({
-            queryKey: ['user-tab', profileId, 'following'],
-          });
         }
       }
     },
   });
 
-  const debouncedProfileFollow = useDebouncedCallback((nextState: boolean) => {
-    profileFollowMutation.mutate(nextState);
-  }, 250);
+  const isActionPending = (id: string) =>
+    queryClient.isMutating({
+      mutationKey: ['profile-action'],
+      predicate: ({ state }) => (state.variables as { id: string }).id === id,
+    }) > 0;
 
-  const debouncedCardFollow = useDebouncedCallback(
-    (cardUserId: string, currentlyFollowing: boolean) => {
+  const handleDeleteRecipe = (recipe: RecipeItem) => {
+    if (isActionPending(recipe.id)) return;
+
+    if (activeTab === 'recipes') {
+      setRecipeToDelete(recipe);
+    } else {
+      deleteItemMutation.mutate({ id: recipe.id, tab: 'favorites' });
+    }
+  };
+
+  const handleConfirmDelete = () => {
+    if (!recipeToDelete) return;
+
+    deleteItemMutation.mutate({ id: recipeToDelete.id, tab: 'recipes' });
+    setRecipeToDelete(null);
+  };
+
+  const handleCardFollow = (id: string, currentlyFollowing: boolean) => {
+    if (!isActionPending(id)) {
       cardFollowMutation.mutate({
-        cardUserId,
+        id,
         nextFollowingState: !currentlyFollowing,
       });
-    },
-    250
-  );
+    }
+  };
 
   const handleTabChange = (tabKey: TabKey) => {
     if (tabKey === activeTab) return;
@@ -229,23 +249,31 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
     openModal('logout');
   };
 
-  if (isInitializing || isProfileLoading || !profile) {
+  if (isProfilePending) return <Loader />;
+
+  if (!profile) {
     return (
       <section className={styles.section}>
-        <div className={styles.container}>
-          <p className={styles.loader}>Loading profile...</p>
-        </div>
+        <p className={styles.container} role="status">
+          {getApiErrorMessage(profileError)}
+        </p>
       </section>
     );
   }
 
   const isFollowingProfile = followingIds.has(profile.id);
 
+  const handleProfileFollow = () => {
+    if (!profileFollowMutation.isPending) {
+      profileFollowMutation.mutate(!isFollowingProfile);
+    }
+  };
+
   return (
     <section className={styles.section}>
       <div className={styles.container}>
         <div className={styles.header}>
-          <PathInfo current="users" />
+          <PathInfo current="Profile" />
           <MainTitle>Profile</MainTitle>
           <Subtitle>
             Reveal your culinary art, share your favorite recipe and create
@@ -262,7 +290,7 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
               isAvatarUploading={avatarMutation.isPending}
               onAvatarChange={file => avatarMutation.mutate(file)}
               onLogout={handleLogout}
-              onFollowToggle={() => debouncedProfileFollow(!isFollowingProfile)}
+              onFollowToggle={handleProfileFollow}
             />
           </aside>
 
@@ -277,14 +305,11 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
               isOwnProfile={isOwnProfile}
               items={items}
               isLoading={isTabLoading}
+              hasError={isTabError && !tabData}
               currentUserId={currentUser?.id}
               followingIds={followingIds}
-              onDeleteRecipe={recipeId => {
-                if (activeTab === 'recipes' || activeTab === 'favorites') {
-                  deleteItemMutation.mutate({ recipeId, tab: activeTab });
-                }
-              }}
-              onToggleUserFollow={debouncedCardFollow}
+              onDeleteRecipe={handleDeleteRecipe}
+              onToggleUserFollow={handleCardFollow}
             />
             {totalPages > 1 && (
               <ListPagination
@@ -296,6 +321,11 @@ export default function UserPageClient({ profileId }: UserPageClientProps) {
           </div>
         </div>
       </div>
+      <DeleteRecipeModal
+        recipe={recipeToDelete}
+        onConfirm={handleConfirmDelete}
+        onClose={() => setRecipeToDelete(null)}
+      />
     </section>
   );
 }

@@ -5,9 +5,8 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import Button from '@/components/Button/Button';
-import ModalTitle from '@/components/ModalTitle/ModalTitle';
+import ConfirmModalContent from '@/components/ConfirmModalContent/ConfirmModalContent';
 import { useAuthStore } from '@/store/authStore';
-import css from './LogOutModal.module.css';
 
 export default function LogOutModal() {
   const [isLoading, setIsLoading] = useState(false);
@@ -30,17 +29,16 @@ export default function LogOutModal() {
   };
 
   return (
-    <div className={css.content}>
-      <ModalTitle>Are you logging out?</ModalTitle>
-      <p className={css.text}>You can always log back in at any time.</p>
-      <div className={css.buttons}>
-        <Button onClick={handleConfirmLogout} disabled={isLoading}>
-          {isLoading ? 'Logging out...' : 'Log out'}
-        </Button>
-        <Button variant="outline" onClick={closeModal} disabled={isLoading}>
-          Cancel
-        </Button>
-      </div>
-    </div>
+    <ConfirmModalContent
+      title="Are you logging out?"
+      text="You can always log back in at any time."
+    >
+      <Button onClick={handleConfirmLogout} disabled={isLoading}>
+        {isLoading ? 'Logging out...' : 'Log out'}
+      </Button>
+      <Button variant="outline" onClick={closeModal} disabled={isLoading}>
+        Cancel
+      </Button>
+    </ConfirmModalContent>
   );
 }

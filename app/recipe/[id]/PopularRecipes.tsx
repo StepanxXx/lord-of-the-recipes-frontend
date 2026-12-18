@@ -1,3 +1,4 @@
+import Loader from '@/components/Loader/Loader';
 import RecipeCard from '@/components/RecipeCard/RecipeCard';
 import type { RecipeCard as RecipeCardData } from '@/lib/api/recipes';
 import styles from './PopularRecipes.module.css';
@@ -21,7 +22,7 @@ export default function PopularRecipes({
     >
       <h2 id="popular-recipes-heading">Popular recipes</h2>
       {hasError && <p role="status">Could not load popular recipes.</p>}
-      {!recipes && !hasError && <p role="status">Loading popular recipes...</p>}
+      {!recipes && !hasError && <Loader />}
       {recipes?.length === 0 && <p>No popular recipes yet.</p>}
       {recipes && recipes.length > 0 && (
         <ul className={styles.cards} role="list">

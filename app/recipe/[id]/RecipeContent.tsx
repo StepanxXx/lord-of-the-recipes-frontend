@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+import Loader from '@/components/Loader/Loader';
 import PathInfo from '@/components/PathInfo/PathInfo';
 import { useRecipeFavorites } from '@/hooks/useRecipeFavorites';
 import { getPopularRecipes, getRecipe } from '@/lib/api/recipes';
@@ -26,13 +27,8 @@ export default function RecipeContent({ id }: { id: string }) {
   });
   const favorites = useRecipeFavorites();
 
-  if (detail.isPending) {
-    return (
-      <p className={`container ${styles.page}`} role="status">
-        Loading recipe...
-      </p>
-    );
-  }
+  if (detail.isPending) return <Loader />;
+
   if (!detail.data) {
     return (
       <p className={`container ${styles.page}`} role="status">

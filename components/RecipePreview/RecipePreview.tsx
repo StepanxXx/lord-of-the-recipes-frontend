@@ -9,7 +9,7 @@ import styles from './RecipePreview.module.css';
 interface RecipePreviewProps {
   recipe: RecipeItem;
   canDelete: boolean;
-  onDelete: (recipeId: string) => void;
+  onDelete: (recipe: RecipeItem) => void;
 }
 
 const DEFAULT_RECIPE_IMG = '/no-image.webp';
@@ -54,7 +54,7 @@ export default function RecipePreview({
             type="button"
             className={styles.circleBtn}
             aria-label={`Delete recipe ${recipe.title}`}
-            onClick={() => onDelete(recipe.id)}
+            onClick={() => onDelete(recipe)}
           >
             <Icon name="trash" size={16} className={styles.trashIcon} />
           </button>

@@ -1,0 +1,17 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.toast {
+  zoom: 1.5;
+}
