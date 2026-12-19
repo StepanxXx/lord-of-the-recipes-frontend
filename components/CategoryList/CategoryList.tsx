@@ -5,7 +5,7 @@ import CategoryRecipesButton from '../CategoryRecipesButton/CategoryRecipesButto
 import MainTitle from '../MainTitle/MainTitle';
 import Subtitle from '../Subtitle/Subtitle';
 
-const initCategoriesForMobile = [
+const MOBILE_CATEGORIES = [
   'Beef',
   'Breakfast',
   'Dessert',
@@ -16,8 +16,8 @@ const initCategoriesForMobile = [
   'Pork',
 ];
 
-const initCategoriesForTabletAndDesktop = [
-  ...initCategoriesForMobile,
+const TABLET_AND_DESKTOP_CATEGORIES = [
+  ...MOBILE_CATEGORIES,
   'Seafood',
   'Side',
   'Starter',
@@ -37,7 +37,7 @@ interface CategoryListProps {
 }
 
 export default async function CategoryList({ categories }: CategoryListProps) {
-  const visibleCategories = initCategoriesForTabletAndDesktop.map(name => {
+  const visibleCategories = TABLET_AND_DESKTOP_CATEGORIES.map(name => {
     return {
       name,
       id:
