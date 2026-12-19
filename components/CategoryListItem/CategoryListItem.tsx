@@ -7,6 +7,7 @@ interface CategoryListItemProps {
   id?: string;
   name: string;
   image: string;
+  sizes: string;
   path: string;
 }
 
@@ -14,6 +15,7 @@ export default function CategoryListItem({
   id,
   name,
   image,
+  sizes,
   path,
 }: CategoryListItemProps) {
   return (
@@ -23,7 +25,7 @@ export default function CategoryListItem({
         alt={name}
         fill
         className={css.image}
-        sizes="(min-width: 1440px) 590px, (min-width: 768px) 704px, 343px"
+        sizes={sizes}
         loading="lazy"
         decoding="async"
       />

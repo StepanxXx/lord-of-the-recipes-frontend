@@ -271,6 +271,7 @@ export default function AddRecipeForm() {
                     src={preview}
                     alt="Recipe photo preview"
                     fill
+                    sizes="(min-width: 1440px) 551px, (min-width: 768px) 704px, 343px"
                   />
                 ) : (
                   <label className={css.upload} htmlFor={`${fieldId}-thumb`}>
