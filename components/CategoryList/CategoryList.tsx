@@ -5,7 +5,7 @@ import CategoryRecipesButton from '../CategoryRecipesButton/CategoryRecipesButto
 import MainTitle from '../MainTitle/MainTitle';
 import Subtitle from '../Subtitle/Subtitle';
 
-const initCategoriesForMobile = [
+const MOBILE_CATEGORIES = [
   'Beef',
   'Breakfast',
   'Dessert',
@@ -16,19 +16,28 @@ const initCategoriesForMobile = [
   'Pork',
 ];
 
-const initCategoriesForTabletAndDesktop = [
-  ...initCategoriesForMobile,
+const TABLET_AND_DESKTOP_CATEGORIES = [
+  ...MOBILE_CATEGORIES,
   'Seafood',
   'Side',
   'Starter',
 ];
+
+// Match the wide grid cells in CategoryList.module.css.
+function getCategorySizes(index: number) {
+  const position = index + 1;
+  const desktopWidth = [3, 4, 8, 10].includes(position) ? 590 : 325;
+  const tabletWidth = position % 5 === 3 ? 704 : 344;
+
+  return `(min-width: 1440px) ${desktopWidth}px, (min-width: 768px) ${tabletWidth}px, (min-width: 375px) 343px, calc(100vw - 32px)`;
+}
 
 interface CategoryListProps {
   categories: Category[];
 }
 
 export default async function CategoryList({ categories }: CategoryListProps) {
-  const visibleCategories = initCategoriesForTabletAndDesktop.map(name => {
+  const visibleCategories = TABLET_AND_DESKTOP_CATEGORIES.map(name => {
     return {
       name,
       id:
@@ -47,11 +56,12 @@ export default async function CategoryList({ categories }: CategoryListProps) {
           the kitchen.
         </Subtitle>
         <ul className={css.grid}>
-          {visibleCategories.map(({ id, name }) => (
+          {visibleCategories.map(({ id, name }, index) => (
             <CategoryListItem
               key={id ?? name}
               id={id}
               name={name}
+              sizes={getCategorySizes(index)}
               image={`/categories/${name}.avif`}
               path={
                 id ? `/recipes/filter/${id}` : '/recipes/filter/all-categories'
@@ -62,7 +72,7 @@ export default async function CategoryList({ categories }: CategoryListProps) {
             <li className={css.allCategoriesItem}>
               <CategoryRecipesButton
                 path="/recipes/filter/all-categories"
-                ariaLabel="View all recipes"
+                ariaLabel="All categories"
               >
                 All categories
               </CategoryRecipesButton>
