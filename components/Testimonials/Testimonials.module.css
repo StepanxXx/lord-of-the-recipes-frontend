@@ -66,14 +66,14 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  margin-top: 33px;
+  margin-top: 25px;
 }
 
 .dot {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
 }
 
@@ -119,11 +119,7 @@
   }
 
   .pagination {
-    margin-top: 34px;
-  }
-
-  .dot {
-    width: 28px;
+    margin-top: 26px;
   }
 
   .dot::before {

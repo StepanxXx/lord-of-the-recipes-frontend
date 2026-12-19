@@ -29,7 +29,7 @@ export default function Hero() {
               <Image
                 src="/hero-big.avif"
                 alt="Sliced Beef Wellington in golden puff pastry on a wooden cutting board"
-                preload={true}
+                fetchPriority="high"
                 fill
                 sizes="(min-width: 768px) 302px, 190px"
                 loading="eager"
