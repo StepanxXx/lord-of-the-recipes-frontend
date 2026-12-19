@@ -72,7 +72,7 @@ export default async function CategoryList({ categories }: CategoryListProps) {
             <li className={css.allCategoriesItem}>
               <CategoryRecipesButton
                 path="/recipes/filter/all-categories"
-                ariaLabel="View all recipes"
+                ariaLabel="All categories"
               >
                 All categories
               </CategoryRecipesButton>

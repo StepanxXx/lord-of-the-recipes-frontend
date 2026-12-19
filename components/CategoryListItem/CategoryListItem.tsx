@@ -22,7 +22,7 @@ export default function CategoryListItem({
     <li className={css.listItem}>
       <Image
         src={image}
-        alt={name}
+        alt=""
         fill
         className={css.image}
         sizes={sizes}
