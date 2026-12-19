@@ -27,17 +27,17 @@ const toOptions = (
 ): CustomSelectOption[] =>
   items.map(({ id, name }) => ({ value: id, label: name ?? 'No name' }));
 
-const timeOptions: CustomSelectOption[] = [
+const TIME_OPTIONS: CustomSelectOption[] = [
   10, 20, 30, 40, 50, 60, 70, 80, 90,
 ].map(minutes => ({ value: String(minutes), label: `${minutes} min` }));
 
-const hasLetterOrDigit = /[\p{L}\p{N}]/u;
+const HAS_LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 
 const requiredText = (max: number, message: string) =>
   Yup.string()
     .trim()
     .max(max)
-    .matches(hasLetterOrDigit, message)
+    .matches(HAS_LETTER_OR_DIGIT, message)
     .required(message);
 
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
@@ -51,7 +51,7 @@ const getPhotoError = (file: File) => {
   return '';
 };
 
-const Schema = Yup.object({
+const RECIPE_SCHEMA = Yup.object({
   thumb: Yup.mixed<File>().required('Add a photo'),
   title: requiredText(255, 'Enter the recipe name'),
   description: requiredText(200, 'Enter a description'),
@@ -70,7 +70,7 @@ const Schema = Yup.object({
     .required(),
 });
 
-const initialValues: AddRecipeFormValues = {
+const INITIAL_VALUES: AddRecipeFormValues = {
   thumb: null,
   title: '',
   description: '',
@@ -82,7 +82,7 @@ const initialValues: AddRecipeFormValues = {
 };
 
 const isFormEmpty = (values: AddRecipeFormValues) =>
-  JSON.stringify(values) === JSON.stringify(initialValues);
+  JSON.stringify(values) === JSON.stringify(INITIAL_VALUES);
 
 function FieldError({ name }: { name: keyof AddRecipeFormValues }) {
   const { submitCount } = useFormikContext();
@@ -217,7 +217,7 @@ export default function AddRecipeForm() {
     };
   }, [preview]);
 
-  const isMeasureValid = hasLetterOrDigit.test(measure);
+  const isMeasureValid = HAS_LETTER_OR_DIGIT.test(measure);
   const canAddIngredient = ingredientId !== '' && isMeasureValid;
   const hasDraft = ingredientId !== '' || measure !== '';
   const showMeasureError = measure.trim() !== '' && !isMeasureValid;
@@ -232,7 +232,7 @@ export default function AddRecipeForm() {
     if (hasDraft) return;
 
     try {
-      const { id } = await createRecipe(Schema.cast(values));
+      const { id } = await createRecipe(RECIPE_SCHEMA.cast(values));
       if (userId) removeRecipeDraft(userId);
       queryClient.invalidateQueries({ queryKey: ['user-profile'] });
       queryClient.invalidateQueries({ queryKey: ['user-tab'] });
@@ -246,9 +246,9 @@ export default function AddRecipeForm() {
   return (
     <section>
       <Formik
-        initialValues={savedDraft?.values ?? initialValues}
+        initialValues={savedDraft?.values ?? INITIAL_VALUES}
         onSubmit={handleSubmit}
-        validationSchema={Schema}
+        validationSchema={RECIPE_SCHEMA}
       >
         {({
           values,
@@ -271,6 +271,7 @@ export default function AddRecipeForm() {
                     src={preview}
                     alt="Recipe photo preview"
                     fill
+                    sizes="(min-width: 1440px) 551px, (min-width: 768px) 704px, 343px"
                   />
                 ) : (
                   <label className={css.upload} htmlFor={`${fieldId}-thumb`}>
@@ -419,7 +420,7 @@ export default function AddRecipeForm() {
                       </button>
                       <CustomSelect
                         className={
-                          touched.time || values.time !== initialValues.time
+                          touched.time || values.time !== INITIAL_VALUES.time
                             ? css.timeValue
                             : css.timeDefault
                         }
@@ -430,7 +431,7 @@ export default function AddRecipeForm() {
                           setFieldValue('time', Number(value));
                           setFieldTouched('time', true, false);
                         }}
-                        options={timeOptions}
+                        options={TIME_OPTIONS}
                         placeholder={`${values.time} min`}
                       />
                       <button
@@ -637,7 +638,7 @@ export default function AddRecipeForm() {
                     aria-label="Clear the form"
                     onClick={() => {
                       resetForm({
-                        values: initialValues,
+                        values: INITIAL_VALUES,
                       });
                       clearDraft();
                       setPreview('');
