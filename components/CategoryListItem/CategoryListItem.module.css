@@ -34,7 +34,7 @@
 
   font-weight: 700;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.429;
   letter-spacing: -0.02em;
   color: #fff;
 }
@@ -43,6 +43,7 @@
   .title {
     padding: 10px 14px;
     font-size: 20px;
+    line-height: 1.143;
   }
 }
 
