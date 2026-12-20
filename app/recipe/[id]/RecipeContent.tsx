@@ -25,7 +25,11 @@ export default function RecipeContent({ id }: { id: string }) {
     queryKey: ['recipes', 'popular'],
     queryFn: ({ signal }) => getPopularRecipes(signal),
   });
-  const favorites = useRecipeFavorites();
+  const favorites = useRecipeFavorites(
+    detail.data && !popular.isPending
+      ? [detail.data.id, ...(popular.data ?? []).map(recipe => recipe.id)]
+      : []
+  );
 
   if (detail.isPending) return <Loader />;
 

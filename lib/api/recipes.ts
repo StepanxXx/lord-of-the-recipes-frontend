@@ -100,8 +100,14 @@ export async function getPopularRecipes(signal: AbortSignal) {
   return data;
 }
 
-export async function getFavoriteRecipeIds(signal: AbortSignal) {
+export async function getFavoriteRecipeIds(
+  recipeIds: readonly string[],
+  signal: AbortSignal
+) {
+  if (recipeIds.length === 0) return new Set<string>();
+
   const { data } = await api.get<string[]>('/recipes/favorites/ids', {
+    params: { ids: recipeIds.join(',') },
     signal,
   });
   return new Set(data);

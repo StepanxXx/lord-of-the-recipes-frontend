@@ -48,13 +48,14 @@ export default function RecipesClient({
     Number.isSafeInteger(requestedPage) && requestedPage > 0
       ? requestedPage
       : 1;
-  const favorites = useRecipeFavorites();
   const { data, isLoading, isFetching, isError, error } = useRecipes({
     category,
     ingredient,
     area,
     page,
   });
+  const recipes = data?.data ?? [];
+  const favorites = useRecipeFavorites(recipes.map(recipe => recipe.id));
 
   const totalPages = data?.pagination.totalPages;
 
@@ -78,8 +79,6 @@ export default function RecipesClient({
   if (isError) {
     throw error;
   }
-
-  const recipes = data?.data ?? [];
 
   return (
     <div className={css.wrapper}>

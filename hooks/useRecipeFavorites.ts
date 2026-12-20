@@ -16,37 +16,47 @@ type FavoriteChange = {
   userId: string;
 };
 
-const favoriteIdsKey = (userId: string | null) => ['recipe-favorites', userId];
-
 export async function syncFavoriteRecipeIds(
   queryClient: QueryClient,
   userId: string,
   recipeId: string,
   isSaved: boolean
 ) {
-  const queryKey = favoriteIdsKey(userId);
-  await queryClient.cancelQueries({ queryKey });
-  queryClient.setQueryData<Set<string>>(queryKey, previous => {
+  const filters = {
+    queryKey: ['recipe-favorites', userId],
+    predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => {
+      const recipeIds = queryKey[2];
+      return Array.isArray(recipeIds) && recipeIds.includes(recipeId);
+    },
+  };
+  await queryClient.cancelQueries(filters);
+  queryClient.setQueriesData<Set<string>>(filters, previous => {
     if (!previous) return previous;
     const next = new Set(previous);
     if (isSaved) next.add(recipeId);
     else next.delete(recipeId);
     return next;
   });
-  void queryClient.invalidateQueries({ queryKey });
+  void queryClient.invalidateQueries(filters);
 }
 
-export function useRecipeFavorites() {
+export function useRecipeFavorites(recipeIds: readonly string[]) {
   const queryClient = useQueryClient();
   const userId = useAuthStore(state => state.user?.id ?? null);
   const isInitializing = useAuthStore(state => state.isInitializing);
   const openModal = useAuthStore(state => state.openModal);
   const mutationKey = ['recipe-favorite-change', userId];
+  const sortedRecipeIds = [...new Set(recipeIds)].sort();
 
   const { data: ids, isError } = useQuery({
-    queryKey: favoriteIdsKey(userId),
-    queryFn: ({ signal }) => getFavoriteRecipeIds(signal),
-    enabled: !isInitializing && userId !== null,
+    queryKey: ['recipe-favorites', userId, sortedRecipeIds],
+    queryFn: ({ signal }) => getFavoriteRecipeIds(sortedRecipeIds, signal),
+    enabled: !isInitializing && userId !== null && sortedRecipeIds.length > 0,
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchInterval: 60_000,
   });
 
   const pendingIds = useMutationState({
