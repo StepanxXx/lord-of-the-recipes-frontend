@@ -75,9 +75,9 @@
     color var(--transition-time);
 }
 
-.action[aria-pressed='true'] {
-  background-color: #e8e8e8;
-  border-color: var(--black);
+.action[aria-pressed='true'] svg {
+  color: #ef4444;
+  --icon-fill: currentColor;
 }
 
 .action:disabled {

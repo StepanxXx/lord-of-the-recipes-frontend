@@ -1,70 +1,161 @@
 # Foodies Frontend
 
-Клієнтський застосунок для
-[Foodies API](https://github.com/StepanxXx/lord-of-the-recipes), побудований на
-Next.js, React і TypeScript.
+Foodies — вебзастосунок для пошуку, збереження та публікації кулінарних
+рецептів. Користувачі можуть знаходити страви за категоріями, інгредієнтами й
+регіонами походження, створювати власні рецепти та стежити за іншими авторами.
 
-## Вимоги
+- [Застосунок Foodies](https://lord-of-the-recipes-frontend.vercel.app/)
+- [Репозиторій бекенду](https://github.com/StepanxXx/lord-of-the-recipes)
+- [Документація API (Swagger)](https://lord-of-the-recipes.onrender.com/api/docs/)
 
-- Node.js 22 або новіша версія;
-- npm;
+## Функціональність
 
-## Перший запуск
+- Перегляд каталогу рецептів із фільтрацією та серверною пагінацією.
+- Детальні сторінки рецептів з інгредієнтами, часом приготування та
+  інструкціями.
+- Реєстрація, вхід, вихід і відновлення сесії після перезавантаження сторінки.
+- Додавання та видалення улюблених рецептів.
+- Створення рецептів із завантаженням фотографій і збереженням чернеток.
+- Власний профіль, зміна аватарки, керування власними рецептами й улюбленими.
+- Перегляд профілів інших авторів та керування підписками.
+- Адаптивний інтерфейс для мобільних пристроїв, планшетів і десктопів.
+
+## Технології
+
+| Технологія                       | Призначення                                              |
+| -------------------------------- | -------------------------------------------------------- |
+| Next.js 16, React 19, TypeScript | App Router, серверний і клієнтський рендеринг, типізація |
+| TanStack Query, Axios            | REST API, кешування серверних даних і мутації            |
+| Zustand                          | Стан авторизації, фільтри та чернетки                    |
+| Formik, Yup                      | Керування формами та валідація                           |
+| CSS Modules, modern-normalize    | Адаптивна верстка та стилізація                          |
+| ESLint, Prettier, GitHub Actions | Якість коду, форматування та CI                          |
+
+## Локальний запуск
+
+Потрібні Node.js 22 або новіша версія, npm і доступ до Foodies API. Якщо
+використовуєте `nvm`, команда `nvm use` активує версію Node.js із `.nvmrc`.
 
 ```bash
+git clone https://github.com/StepanxXx/lord-of-the-recipes-frontend.git
+cd lord-of-the-recipes-frontend
 npm ci
 cp .env.example .env
 npm run dev
 ```
 
-Якщо використовуєте `nvm`, перед `npm ci` можна виконати `nvm use`, щоб
-активувати версію Node.js із файлу `.nvmrc`. Без `nvm` цей крок можна
-пропустити.
+Фронтенд відкриється на [http://localhost:5173](http://localhost:5173). За
+замовчуванням застосунок використовує локальний API за адресою
+`http://localhost:3000/api`.
 
-Фронтенд відкриється на [http://localhost:5173](http://localhost:5173), а запити
-підуть до `http://localhost:3000/api`.
+### Локальний бекенд
 
-Під час розробки `.env` бекенду значення `FRONTEND_URL` має містити
-`http://localhost:5173`, наприклад:
+Запустіть API в окремому терміналі згідно з
+[інструкцією бекенду](https://github.com/StepanxXx/lord-of-the-recipes#readme).
+У його `.env` змінна `FRONTEND_URL` має дозволяти запити з адреси фронтенду.
 
 ```dotenv
 FRONTEND_URL=http://localhost:5173
 ```
 
-## Змінні середовища
+Локальна документація Swagger доступна на
+[http://localhost:3000/api/docs](http://localhost:3000/api/docs).
 
-| Змінна                 | Призначення                | Локальне значення           |
-| ---------------------- | -------------------------- | --------------------------- |
-| `NEXT_PUBLIC_API_URL`  | Базова URL-адреса REST API | `http://localhost:3000/api` |
-| `NEXT_PUBLIC_SITE_URL` | URL фронтенду для metadata | `http://localhost:5173`     |
+### Змінні оточення
 
-Не додавайте `.env` у Git. Комітьте лише `.env.example` без секретів.
+| Змінна                 | Призначення                             | Локальне значення           |
+| ---------------------- | --------------------------------------- | --------------------------- |
+| `NEXT_PUBLIC_API_URL`  | Базова адреса REST API                  | `http://localhost:3000/api` |
+| `NEXT_PUBLIC_SITE_URL` | Адреса сайту для метаданих і Open Graph | `http://localhost:5173`     |
 
-## Робота з API
+Перелік змінних міститься у [`.env.example`](.env.example). Next.js включає
+значення зі префіксом `NEXT_PUBLIC_` до клієнтської збірки, тому такі змінні
+мають містити лише публічні налаштування. Файл `.env` ігнорується Git.
 
-Налаштований Axios-клієнт розташований у `lib/api/client.ts`. Він:
+## Маршрути
 
-- додає access token як `Authorization: Bearer ...`;
-- надсилає HttpOnly refresh-cookie через `withCredentials`;
-- після `401` один раз оновлює access token через `/auth/refresh` і повторює
-  запит;
-- об'єднує паралельні запити на оновлення токена в один.
+| Маршрут                          | Доступ    | Сторінка                       |
+| -------------------------------- | --------- | ------------------------------ |
+| `/`                              | Публічний | Головна, категорії та відгуки  |
+| `/recipes/filter/all-categories` | Публічний | Усі рецепти                    |
+| `/recipes/filter/:categoryId`    | Публічний | Рецепти обраної категорії      |
+| `/recipe/:id`                    | Публічний | Детальна інформація про рецепт |
+| `/recipe/add`                    | Приватний | Створення рецепта              |
+| `/user/:id`                      | Приватний | Профіль користувача            |
 
-Після `register` або `login` передайте отриманий access token у
-`setAccessToken`. Для повідомлень бекенду у форматі `{ message }` використовуйте
-`getApiErrorMessage` з `lib/api/errors.ts`.
+Фільтри за інгредієнтом, регіоном та номер сторінки зберігаються в URL. Приватні
+маршрути доступні після авторизації.
+
+## Архітектура
+
+- `app/` — маршрути App Router, сторінки, layout-компоненти й глобальні стилі.
+- `components/` — спільні компоненти, форми, провайдери та CSS-модулі.
+- `hooks/` — хуки для роботи з рецептами, улюбленими та станом інтерфейсу.
+- `lib/api/` — Axios-клієнт, API-функції та серверне кешування.
+- `store/` — Zustand-сховища.
+- `types/` — спільні TypeScript-типи.
+- `public/` — оптимізовані зображення, SVG-спрайт і favicon.
+
+### Авторизація та робота з API
+
+Спільний клієнт [`lib/api/client.ts`](lib/api/client.ts) зберігає access token у
+пам'яті та додає його до запитів у заголовку `Authorization: Bearer ...`.
+Refresh token зберігається в HttpOnly cookie. Після відповіді `401` клієнт
+оновлює access token через `/auth/refresh`, об'єднує паралельні запити на
+оновлення та повторює початковий запит один раз.
+
+TanStack Query керує кешем клієнтських даних. Категорії, інгредієнти, регіони та
+відгуки також кешуються на сервері Next.js протягом години.
+
+Статуси улюблених рецептів отримуються через
+`GET /recipes/favorites/ids?ids=...` лише для рецептів, що відображаються. Після
+додавання чи видалення рецепта відповідні записи кешу оновлюються. На активній
+вкладці статуси повторно перевіряються кожні 60 секунд, а також при поверненні
+на вкладку та відновленні з'єднання.
 
 ## Команди
 
 | Команда                | Призначення                             |
 | ---------------------- | --------------------------------------- |
-| `npm run dev`          | dev-сервер на порту 5173                |
-| `npm run build`        | production-збірка                       |
-| `npm start`            | запуск production-збірки                |
-| `npm run lint`         | перевірка ESLint                        |
-| `npm run typecheck`    | перевірка TypeScript                    |
-| `npm run format`       | форматування Prettier                   |
-| `npm run format:check` | перевірка форматування без зміни файлів |
+| `npm run dev`          | Запуск dev-сервера на порту 5173        |
+| `npm run build`        | Production-збірка                       |
+| `npm start`            | Запуск production-сервера               |
+| `npm run lint`         | Перевірка ESLint                        |
+| `npm run typecheck`    | Перевірка TypeScript                    |
+| `npm run format`       | Форматування файлів через Prettier      |
+| `npm run format:check` | Перевірка форматування без зміни файлів |
 
-Swagger локального бекенду доступний на
-[http://localhost:3000/api/docs](http://localhost:3000/api/docs).
+Перед відкриттям pull request запустіть `npm run lint`, `npm run typecheck` та
+`npm run format:check`. Ці перевірки також виконує GitHub Actions. Деталі роботи
+з гілками й комітами описані в [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Production і деплой
+
+Фронтенд розгорнуто на Vercel, бекенд — на Render. Для production-збірки
+встановіть такі публічні змінні середовища.
+
+```dotenv
+NEXT_PUBLIC_API_URL=https://lord-of-the-recipes.onrender.com/api
+NEXT_PUBLIC_SITE_URL=https://lord-of-the-recipes-frontend.vercel.app
+```
+
+Бекенд має дозволяти відповідну адресу фронтенду через `FRONTEND_URL`. Для
+локального запуску зібраної версії на порту 5173 виконайте команди.
+
+```bash
+npm run build
+npm start -- --port 5173
+```
+
+## PageSpeed Insights
+
+Результати перевірки опублікованої головної сторінки від 20.12.2026.
+
+| Показник       | Mobile | Desktop |
+| -------------- | -----: | ------: |
+| Performance    |    100 |     100 |
+| Accessibility  |    100 |     100 |
+| Best Practices |     96 |      96 |
+| SEO            |    100 |     100 |
+
+[Повний звіт PageSpeed Insights](https://pagespeed.web.dev/analysis/https-lord-of-the-recipes-frontend-vercel-app/stjp0chiy9loazfgwyi2bi?form_factor=mobile).
